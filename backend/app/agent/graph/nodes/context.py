@@ -3,8 +3,8 @@ from time import perf_counter
 
 from app.agent.graph.nodes.base import BaseNode, tool_context
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
-from app.agent.services.context_signal_service import build_context_recommendation_signals
-from app.agent.services.environment_context_service import needs_weather_context, should_use_environment_context
+from app.agent.services.context.environment import needs_weather_context, should_use_environment_context
+from app.agent.services.context.signals import build_context_recommendation_signals
 
 
 class ContextNode(BaseNode):

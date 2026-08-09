@@ -35,7 +35,9 @@ async def list_products(
             max_price=max_price,
         )
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
 
     rating_map = await _rating_map([str(row["id"]) for row in rows], user_id=user_id)
     return ProductListResponse(
@@ -50,7 +52,9 @@ async def get_product(*, base_url: str, product_id: str, user_id: str | None = N
     try:
         row = await fetch_product_by_id(product_id)
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
 
     if row is None:
         return None
@@ -59,7 +63,9 @@ async def get_product(*, base_url: str, product_id: str, user_id: str | None = N
         faq_rows = await list_product_faqs(product_id=str(row["id"]))
         review_rows = await list_product_reviews(product_id=str(row["id"]))
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
     return _to_detail(
         base_url,
         row,
@@ -73,7 +79,9 @@ async def fetch_products_by_ids_or_names(product_refs: list[str]) -> list[dict[s
     try:
         return await repository_fetch_products_by_ids_or_names(product_refs)
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
 
 
 def _to_summary(base_url: str, row: dict[str, Any], rating: dict[str, Any] | None = None) -> ProductSummary:
@@ -122,14 +130,18 @@ async def _rating_map(product_ids: list[str], user_id: str | None) -> dict[str, 
         user_uuid = UUID(user_id) if user_id else None
         return await fetch_product_rating_summaries(product_ids=product_ids, user_id=user_uuid)
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
 
 
 async def get_product_source_image_url(product_id: str) -> str | None:
     try:
         return await fetch_product_image_url(product_id)
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
 
 
 def product_image_url(base_url: str, row: dict[str, Any]) -> str | None:

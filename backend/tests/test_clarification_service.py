@@ -15,4 +15,3 @@ class ClarificationServiceTest(TestCase):
         )
 
         self.assertEqual("budget under 2000; camera and battery", summary)
-

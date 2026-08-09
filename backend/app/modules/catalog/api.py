@@ -25,7 +25,9 @@ async def list_product_api(
     max_price: Decimal | None = Query(default=None, ge=0),
 ) -> ProductListResponse:
     if min_price is not None and max_price is not None and min_price > max_price:
-        raise HTTPException(status_code=400, detail={"code": "INVALID_PRICE_RANGE", "message": "min_price cannot exceed max_price"})
+        raise HTTPException(
+            status_code=400, detail={"code": "INVALID_PRICE_RANGE", "message": "min_price cannot exceed max_price"}
+        )
 
     return await list_products(
         base_url=str(request.base_url).rstrip("/"),
@@ -42,7 +44,9 @@ async def list_product_api(
 async def get_product_image_api(product_id: str):
     source_url = await get_product_source_image_url(product_id)
     if not source_url:
-        raise HTTPException(status_code=404, detail={"code": "PRODUCT_IMAGE_NOT_FOUND", "message": "Product image not found"})
+        raise HTTPException(
+            status_code=404, detail={"code": "PRODUCT_IMAGE_NOT_FOUND", "message": "Product image not found"}
+        )
 
     if not source_url.startswith("http://") and not source_url.startswith("https://"):
         raise HTTPException(
@@ -57,7 +61,10 @@ async def get_product_image_api(product_id: str):
     except httpx.HTTPStatusError as exc:
         raise HTTPException(
             status_code=502,
-            detail={"code": "PRODUCT_IMAGE_UPSTREAM_ERROR", "message": f"Image upstream returned {exc.response.status_code}"},
+            detail={
+                "code": "PRODUCT_IMAGE_UPSTREAM_ERROR",
+                "message": f"Image upstream returned {exc.response.status_code}",
+            },
         ) from exc
     except httpx.HTTPError as exc:
         raise HTTPException(

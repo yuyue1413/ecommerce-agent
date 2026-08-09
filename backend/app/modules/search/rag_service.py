@@ -20,17 +20,21 @@ from app.modules.search.rag_repository import (
 )
 from app.modules.search.schemas import RAGSearchResponse
 from app.modules.search.embedding_service import EmbeddingUnavailableError, embed_multimodal_query, embed_query
-from app.modules.search.rag_cache import (
+from app.modules.search.retrieval.cache import (
     clear_rag_search_result_cache,
     get_cached_rag_search_response as _get_cached_rag_search_response,
     rag_search_result_cache_key as _rag_search_result_cache_key,
     store_rag_search_response as _store_rag_search_response,
 )
-from app.modules.search.rag_fusion import *  # noqa: F403
-from app.modules.search.rag_recall import _recall_stage_rows
-from app.modules.search.rag_response_builder import *  # noqa: F403
-from app.modules.search.rag_support import *  # noqa: F403
-from app.modules.search.search_policy import CATALOG_CHANNEL_TIMEOUT_SECONDS, RECALL_TIER_ORDER, RECALL_TIER_TIMEOUT_SECONDS
+from app.modules.search.retrieval.fusion import *  # noqa: F403
+from app.modules.search.retrieval.policy import (
+    CATALOG_CHANNEL_TIMEOUT_SECONDS,
+    RECALL_TIER_ORDER,
+    RECALL_TIER_TIMEOUT_SECONDS,
+)
+from app.modules.search.retrieval.recall import _recall_stage_rows
+from app.modules.search.retrieval.response_builder import *  # noqa: F403
+from app.modules.search.retrieval.support import *  # noqa: F403
 from app.modules.catalog.catalog_taxonomy import (
     blocked_product_type_matches,
     product_type_by_id,
@@ -212,7 +216,9 @@ async def search_products(
 
 def _compact_search_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     final_stage = str(metadata.get("final_stage") or metadata.get("fallback_stage") or "none")
-    stage_attempts = [_compact_stage_attempt(attempt) for attempt in metadata.get("stage_attempts") or [] if isinstance(attempt, dict)]
+    stage_attempts = [
+        _compact_stage_attempt(attempt) for attempt in metadata.get("stage_attempts") or [] if isinstance(attempt, dict)
+    ]
     recall_channels = _compact_recall_channels(metadata.get("recall_channels") or {})
     relaxed_constraints = _unique_terms(metadata.get("relaxed_constraints") or [])
     dropped_soft_terms = _unique_terms(metadata.get("dropped_soft_terms") or [])
@@ -245,9 +251,7 @@ def _compact_search_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
         "invalid_reasons": metadata.get("invalid_reasons") or {},
         "recall_channels": recall_channels,
         "channel_counts": {
-            key: value.get("hits", 0)
-            for key, value in recall_channels.items()
-            if isinstance(value, dict)
+            key: value.get("hits", 0) for key, value in recall_channels.items() if isinstance(value, dict)
         },
         "image_vector_recall_enabled": bool(metadata.get("image_vector_recall_enabled")),
         "image_vector_recall_used": bool(metadata.get("image_vector_recall_used")),
@@ -262,7 +266,9 @@ def _compact_search_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
         "product_image_embedding_diagnostics": metadata.get("product_image_embedding_diagnostics") or {},
         "execution_policy": metadata.get("execution_policy") or {},
         "global_pre_filter_summary": metadata.get("global_pre_filter_summary") or {},
-        "stage_pre_filter_summary": metadata.get("stage_pre_filter_summary") or metadata.get("pre_filter_summary") or {},
+        "stage_pre_filter_summary": metadata.get("stage_pre_filter_summary")
+        or metadata.get("pre_filter_summary")
+        or {},
         "pre_filter_summary": metadata.get("pre_filter_summary") or {},
         "rag_timing_summary": metadata.get("rag_timing_summary") or {},
         "stage_timing_summary": metadata.get("stage_timing_summary") or {},
@@ -332,7 +338,9 @@ def _compact_stage_attempt(attempt: dict[str, Any]) -> dict[str, Any]:
         "relaxed_constraints": attempt.get("relaxed_constraints") or [],
         "dropped_soft_terms": attempt.get("dropped_soft_terms") or [],
         "recall_channels": recall_channels,
-        "channel_counts": {key: value.get("hits", 0) for key, value in recall_channels.items() if isinstance(value, dict)},
+        "channel_counts": {
+            key: value.get("hits", 0) for key, value in recall_channels.items() if isinstance(value, dict)
+        },
         "executed_tiers": attempt.get("executed_tiers") or [],
         "skipped_tiers": attempt.get("skipped_tiers") or [],
         "early_stop_reason": attempt.get("early_stop_reason"),
@@ -457,7 +465,9 @@ async def _search_with_degradation(
     agent_recall_terms = _unique_terms(recall_terms or [])
     hard_constraint_terms = _unique_terms(hard_constraints or [])
     soft_constraint_terms = _unique_terms(soft_constraints or [])
-    negative_constraint_terms = _unique_terms([*(negative_constraints or []), *[f"exclude:{term}" for term in (excluded_terms or [])]])
+    negative_constraint_terms = _unique_terms(
+        [*(negative_constraints or []), *[f"exclude:{term}" for term in (excluded_terms or [])]]
+    )
     inferred_constraint_terms = _unique_terms(inferred_constraints or [])
     relaxable_constraint_terms = _unique_terms(relaxable_constraints or [])
     non_relaxable_constraint_terms = _unique_terms(non_relaxable_constraints or [])
@@ -510,11 +520,7 @@ async def _search_with_degradation(
     if same_product_search:
         # Same-product search should avoid category-only catalog fallback when no
         # visual taxonomy is known, but image vector recall must still run.
-        stages = [
-            stage
-            for stage in stages
-            if stage.get("category") or not stage.get("catalog_only")
-        ]
+        stages = [stage for stage in stages if stage.get("category") or not stage.get("catalog_only")]
     product_validation_spec = _product_validation_spec(product_type_spec)
 
     attempts: list[dict[str, Any]] = []
@@ -544,9 +550,9 @@ async def _search_with_degradation(
         "image_vector_recall_enabled": bool(embedding_image_refs),
         "image_vector_recall_used": False,
         "image_vector_recall_error": None,
-            "image_embedding_dimension": None,
-            "product_image_embedding_coverage": None,
-            "product_image_embedding_dimension": None,
+        "image_embedding_dimension": None,
+        "product_image_embedding_coverage": None,
+        "product_image_embedding_dimension": None,
         "image_recall_raw_hits": 0,
         "image_recall_valid_hits": 0,
         "visual_text_recall_raw_hits": 0,
@@ -590,7 +596,9 @@ async def _search_with_degradation(
             question_type=effective_question_type,
             retrieval_focus=effective_retrieval_focus,
         ),
-        "structured_sku_filters": _structured_sku_filters(attributes=attributes, min_price=min_price, max_price=max_price),
+        "structured_sku_filters": _structured_sku_filters(
+            attributes=attributes, min_price=min_price, max_price=max_price
+        ),
         "hybrid_score_breakdown": [],
         "fusion_score_breakdown": [],
         "effective_search_terms": _effective_search_terms(
@@ -718,7 +726,9 @@ async def _search_with_degradation(
             category=stage_category,
             subcategory=stage_subcategory,
             recall_terms=stage_recall_terms,
-            query_expansion_terms=_unique_terms([*expanded_terms, *(visual_recall_terms if same_product_search else [])]),
+            query_expansion_terms=_unique_terms(
+                [*expanded_terms, *(visual_recall_terms if same_product_search else [])]
+            ),
             boost_terms=stage_boost_terms,
         )
         embedding_query = _embedding_query(
@@ -851,7 +861,9 @@ async def _search_with_degradation(
             "skip_reason": recall_result.get("skip_reason"),
             "zero_reason": recall_result.get("zero_reason") or recall_result.get("skip_reason"),
             "zero_scope": recall_result.get("zero_scope"),
-            "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary") or recall_result.get("pre_filter_summary") or {},
+            "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary")
+            or recall_result.get("pre_filter_summary")
+            or {},
             "pre_filter_summary": recall_result.get("pre_filter_summary") or {},
             "stage_timing_summary": recall_result.get("stage_timing_summary") or {},
             "tier_parallelism_summary": recall_result.get("tier_parallelism_summary") or {},
@@ -934,7 +946,9 @@ async def _search_with_degradation(
                 "skip_reason": recall_result.get("skip_reason"),
                 "zero_reason": recall_result.get("zero_reason") or recall_result.get("skip_reason"),
                 "zero_scope": recall_result.get("zero_scope"),
-                "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary") or recall_result.get("pre_filter_summary") or {},
+                "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary")
+                or recall_result.get("pre_filter_summary")
+                or {},
                 "pre_filter_summary": recall_result.get("pre_filter_summary") or {},
                 "stage_timing_summary": recall_result.get("stage_timing_summary") or {},
                 "tier_parallelism_summary": recall_result.get("tier_parallelism_summary") or {},
@@ -950,106 +964,108 @@ async def _search_with_degradation(
         last_rows = valid_rows
 
         current_metadata = {
-                **last_metadata,
-                "final_stage": stage_name,
-                "fallback_stage": stage_name,
-                "fallback_used": stage_name != "strict",
-                "rag_hits": rag_hits,
-                "chunk_rag_hits": chunk_hits,
-                "text_rag_hits": text_hits,
-                "visual_text_rag_hits": visual_text_hits,
-                "image_rag_hits": image_hits,
-                "merged_vector_hits": rag_hits,
-                "image_vector_recall_enabled": bool(embedding_image_refs),
-                "image_vector_recall_used": bool(embedding_image_refs),
-                "image_vector_recall_error": effective_image_recall_error,
-                "image_embedding_dimension": embedding_status.get("image_embedding_dimension"),
-                "product_image_embedding_coverage": last_metadata.get("product_image_embedding_coverage"),
-                "product_image_embedding_dimension": last_metadata.get("product_image_embedding_dimension"),
-                "image_recall_raw_hits": image_hits,
-                "image_recall_valid_hits": attempt["image_recall_valid_hits"],
-                "visual_text_recall_raw_hits": visual_text_hits,
-                "visual_text_recall_valid_hits": attempt["visual_text_recall_valid_hits"],
-                "parallel_recall_enabled": _parallel_recall_enabled(),
-                "parallel_recall_timeout": bool(recall_result.get("parallel_recall_timeout")),
-                "parallel_recall_errors": recall_result.get("parallel_recall_errors") or {},
-                "channel_timings": channel_timings,
-                "execution_policy": {
-                    "required_count": required_count,
-                    "executed_tiers": recall_result.get("executed_tiers") or [],
-                    "skipped_tiers": recall_result.get("skipped_tiers") or [],
-                    "early_stop_reason": recall_result.get("early_stop_reason"),
-                },
-                "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary") or recall_result.get("pre_filter_summary") or {},
-                "pre_filter_summary": recall_result.get("pre_filter_summary") or {},
-                "stage_timing_summary": recall_result.get("stage_timing_summary") or {},
-                "tier_parallelism_summary": recall_result.get("tier_parallelism_summary") or {},
-                "skip_reason": recall_result.get("skip_reason"),
-                "zero_reason": recall_result.get("zero_reason") or recall_result.get("skip_reason"),
-                "zero_scope": recall_result.get("zero_scope"),
-                "catalog_hits": catalog_hits,
-                "final_hits": combined_hits,
-                "valid_hits": valid_hits,
-                "invalid_hits": validation["invalid_hits"],
-                "invalid_reasons": validation["invalid_reasons"],
-                "valid_products": validation["valid_products"],
-                "filtered_products": validation["filtered_products"],
-                "candidate_count": combined_hits,
-                "dropped_soft_terms": dropped_terms,
-                "relaxed_constraints": stage["relaxed_constraints"],
-                "relaxed_fields": stage["relaxed_constraints"],
-                "query_expansion_terms": expanded_terms,
-                "recall_terms": recall_terms,
-                "effective_search_terms": effective_search_terms,
-                "sql_filters": sql_filters,
-                "executed_query": stage_query,
-                "embedding_query": embedding_query,
-                "visual_embedding_query": visual_embedding_query,
-                "executed_category": stage_category,
-                "executed_subcategory": stage_subcategory,
-                "image_embedding_used": embedding_status["image_embedding_used"],
-                "image_embedding_fallback": embedding_status["image_embedding_fallback"],
-                "image_embedding_error": embedding_status["image_embedding_error"],
-                "image_embedding_strategy": embedding_status["image_embedding_strategy"],
-                "visual_terms": visual_recall_terms,
-                "visual_attributes": visual_attributes or {},
-                "visual_soft_attributes": visual_soft_attributes or {},
-                "image_intent": effective_image_intent,
-                "question_type": effective_question_type,
-                "retrieval_focus": effective_retrieval_focus,
-                "chunk_weight_profile": chunk_weight_profile,
-                "recall_channels": recall_channels,
-                "catalog_query_mode": attempt["catalog_query_mode"],
-                "catalog_filters": sql_filters,
-                "catalog_rank_terms": effective_search_terms,
-                "product_validation": validation["summary"],
-                "fusion_summary": _fusion_summary(combined_rows, valid_rows),
-                "price_relaxation_allowed": bool(stage.get("price_relaxation_allowed")),
-                "hard_constraints": hard_constraint_terms,
-                "soft_constraints": soft_constraint_terms,
-                "negative_constraints": negative_constraint_terms,
-                "inferred_constraints": inferred_constraint_terms,
-                "relaxable_constraints": relaxable_constraint_terms,
-                "non_relaxable_constraints": non_relaxable_constraint_terms,
-                "core_product_type": product_validation_spec.get("core_product_type"),
-                "core_product_aliases": product_validation_spec.get("core_product_aliases") or [],
-                "must_match_product_type": bool(product_validation_spec.get("must_match_product_type")),
-                "taxonomy_path": product_validation_spec.get("taxonomy_path") or [],
-                "blocked_product_types": product_validation_spec.get("blocked_product_types") or [],
-                "allowed_product_type_aliases": product_validation_spec.get("allowed_product_type_aliases") or [],
-                "chunk_type_counts": _chunk_type_counts(combined_rows),
-                "metadata_filters": _metadata_filters(
-                    question_type=effective_question_type,
-                    retrieval_focus=effective_retrieval_focus,
-                ),
-                "structured_sku_filters": _structured_sku_filters(
-                    attributes=attributes,
-                    min_price=stage_min_price,
-                    max_price=stage_max_price,
-                ),
-                "hybrid_score_breakdown": _hybrid_score_breakdown(combined_rows),
-                "fusion_score_breakdown": _fusion_score_breakdown(combined_rows),
-            }
+            **last_metadata,
+            "final_stage": stage_name,
+            "fallback_stage": stage_name,
+            "fallback_used": stage_name != "strict",
+            "rag_hits": rag_hits,
+            "chunk_rag_hits": chunk_hits,
+            "text_rag_hits": text_hits,
+            "visual_text_rag_hits": visual_text_hits,
+            "image_rag_hits": image_hits,
+            "merged_vector_hits": rag_hits,
+            "image_vector_recall_enabled": bool(embedding_image_refs),
+            "image_vector_recall_used": bool(embedding_image_refs),
+            "image_vector_recall_error": effective_image_recall_error,
+            "image_embedding_dimension": embedding_status.get("image_embedding_dimension"),
+            "product_image_embedding_coverage": last_metadata.get("product_image_embedding_coverage"),
+            "product_image_embedding_dimension": last_metadata.get("product_image_embedding_dimension"),
+            "image_recall_raw_hits": image_hits,
+            "image_recall_valid_hits": attempt["image_recall_valid_hits"],
+            "visual_text_recall_raw_hits": visual_text_hits,
+            "visual_text_recall_valid_hits": attempt["visual_text_recall_valid_hits"],
+            "parallel_recall_enabled": _parallel_recall_enabled(),
+            "parallel_recall_timeout": bool(recall_result.get("parallel_recall_timeout")),
+            "parallel_recall_errors": recall_result.get("parallel_recall_errors") or {},
+            "channel_timings": channel_timings,
+            "execution_policy": {
+                "required_count": required_count,
+                "executed_tiers": recall_result.get("executed_tiers") or [],
+                "skipped_tiers": recall_result.get("skipped_tiers") or [],
+                "early_stop_reason": recall_result.get("early_stop_reason"),
+            },
+            "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary")
+            or recall_result.get("pre_filter_summary")
+            or {},
+            "pre_filter_summary": recall_result.get("pre_filter_summary") or {},
+            "stage_timing_summary": recall_result.get("stage_timing_summary") or {},
+            "tier_parallelism_summary": recall_result.get("tier_parallelism_summary") or {},
+            "skip_reason": recall_result.get("skip_reason"),
+            "zero_reason": recall_result.get("zero_reason") or recall_result.get("skip_reason"),
+            "zero_scope": recall_result.get("zero_scope"),
+            "catalog_hits": catalog_hits,
+            "final_hits": combined_hits,
+            "valid_hits": valid_hits,
+            "invalid_hits": validation["invalid_hits"],
+            "invalid_reasons": validation["invalid_reasons"],
+            "valid_products": validation["valid_products"],
+            "filtered_products": validation["filtered_products"],
+            "candidate_count": combined_hits,
+            "dropped_soft_terms": dropped_terms,
+            "relaxed_constraints": stage["relaxed_constraints"],
+            "relaxed_fields": stage["relaxed_constraints"],
+            "query_expansion_terms": expanded_terms,
+            "recall_terms": recall_terms,
+            "effective_search_terms": effective_search_terms,
+            "sql_filters": sql_filters,
+            "executed_query": stage_query,
+            "embedding_query": embedding_query,
+            "visual_embedding_query": visual_embedding_query,
+            "executed_category": stage_category,
+            "executed_subcategory": stage_subcategory,
+            "image_embedding_used": embedding_status["image_embedding_used"],
+            "image_embedding_fallback": embedding_status["image_embedding_fallback"],
+            "image_embedding_error": embedding_status["image_embedding_error"],
+            "image_embedding_strategy": embedding_status["image_embedding_strategy"],
+            "visual_terms": visual_recall_terms,
+            "visual_attributes": visual_attributes or {},
+            "visual_soft_attributes": visual_soft_attributes or {},
+            "image_intent": effective_image_intent,
+            "question_type": effective_question_type,
+            "retrieval_focus": effective_retrieval_focus,
+            "chunk_weight_profile": chunk_weight_profile,
+            "recall_channels": recall_channels,
+            "catalog_query_mode": attempt["catalog_query_mode"],
+            "catalog_filters": sql_filters,
+            "catalog_rank_terms": effective_search_terms,
+            "product_validation": validation["summary"],
+            "fusion_summary": _fusion_summary(combined_rows, valid_rows),
+            "price_relaxation_allowed": bool(stage.get("price_relaxation_allowed")),
+            "hard_constraints": hard_constraint_terms,
+            "soft_constraints": soft_constraint_terms,
+            "negative_constraints": negative_constraint_terms,
+            "inferred_constraints": inferred_constraint_terms,
+            "relaxable_constraints": relaxable_constraint_terms,
+            "non_relaxable_constraints": non_relaxable_constraint_terms,
+            "core_product_type": product_validation_spec.get("core_product_type"),
+            "core_product_aliases": product_validation_spec.get("core_product_aliases") or [],
+            "must_match_product_type": bool(product_validation_spec.get("must_match_product_type")),
+            "taxonomy_path": product_validation_spec.get("taxonomy_path") or [],
+            "blocked_product_types": product_validation_spec.get("blocked_product_types") or [],
+            "allowed_product_type_aliases": product_validation_spec.get("allowed_product_type_aliases") or [],
+            "chunk_type_counts": _chunk_type_counts(combined_rows),
+            "metadata_filters": _metadata_filters(
+                question_type=effective_question_type,
+                retrieval_focus=effective_retrieval_focus,
+            ),
+            "structured_sku_filters": _structured_sku_filters(
+                attributes=attributes,
+                min_price=stage_min_price,
+                max_price=stage_max_price,
+            ),
+            "hybrid_score_breakdown": _hybrid_score_breakdown(combined_rows),
+            "fusion_score_breakdown": _fusion_score_breakdown(combined_rows),
+        }
         current_metadata["rag_timing_summary"] = _rag_timing_summary(
             global_pre_filter_summary=global_pre_filter_summary,
             stage_attempts=attempts,
@@ -1089,14 +1105,16 @@ async def _search_with_degradation(
             "parallel_recall_enabled": _parallel_recall_enabled(),
             "parallel_recall_timeout": bool(recall_result.get("parallel_recall_timeout")),
             "parallel_recall_errors": recall_result.get("parallel_recall_errors") or {},
-                "channel_timings": channel_timings,
+            "channel_timings": channel_timings,
             "execution_policy": {
                 "required_count": required_count,
                 "executed_tiers": recall_result.get("executed_tiers") or [],
                 "skipped_tiers": recall_result.get("skipped_tiers") or [],
                 "early_stop_reason": recall_result.get("early_stop_reason"),
             },
-            "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary") or recall_result.get("pre_filter_summary") or {},
+            "stage_pre_filter_summary": recall_result.get("stage_pre_filter_summary")
+            or recall_result.get("pre_filter_summary")
+            or {},
             "pre_filter_summary": recall_result.get("pre_filter_summary") or {},
             "stage_timing_summary": recall_result.get("stage_timing_summary") or {},
             "tier_parallelism_summary": recall_result.get("tier_parallelism_summary") or {},
@@ -1502,7 +1520,11 @@ async def _execute_stage_tiers(
         should_wait_for_enhanced = enhanced_needed and tier != "enhanced"
         if valid_hits >= required_count and not should_wait_for_enhanced:
             early_stop_reason = f"valid_hits>={required_count}"
-            skipped_tiers.extend(f"{item}:early_stop" for item in RECALL_TIER_ORDER if item not in executed_tiers and item not in skipped_tiers)
+            skipped_tiers.extend(
+                f"{item}:early_stop"
+                for item in RECALL_TIER_ORDER
+                if item not in executed_tiers and item not in skipped_tiers
+            )
             break
         if (
             tier == "fast"
@@ -1511,7 +1533,11 @@ async def _execute_stage_tiers(
             and validation["invalid_reasons"].get("core_product_type_mismatch")
         ):
             skip_reason = "all_fast_hits_invalid_by_core_type"
-            skipped_tiers.extend(f"{item}:{skip_reason}" for item in RECALL_TIER_ORDER if item not in executed_tiers and item not in skipped_tiers)
+            skipped_tiers.extend(
+                f"{item}:{skip_reason}"
+                for item in RECALL_TIER_ORDER
+                if item not in executed_tiers and item not in skipped_tiers
+            )
             break
 
     return {
@@ -1564,7 +1590,9 @@ def _product_type_spec(
     aliases = _unique_terms([*(core_product_aliases or []), *(inferred.get("core_product_aliases") or [])])
     taxonomy_path_value = _unique_terms([*(taxonomy_path or []), *(inferred.get("taxonomy_path") or [])])
     blocked = _unique_terms([*(blocked_product_types or []), *(inferred.get("blocked_product_types") or [])])
-    allowed = _unique_terms([*(allowed_product_type_aliases or []), *(inferred.get("allowed_product_type_aliases") or aliases)])
+    allowed = _unique_terms(
+        [*(allowed_product_type_aliases or []), *(inferred.get("allowed_product_type_aliases") or aliases)]
+    )
     product_type = str(core_product_type or inferred.get("core_product_type") or "").strip() or None
     return {
         "active": bool(product_type or aliases or taxonomy_path_value),
@@ -1715,7 +1743,11 @@ async def _build_stage_pre_filter_context(
             zero_reason = "structured_filter_no_candidate"
         else:
             zero_reason = "stage_pre_filter_no_candidate"
-        zero_scope = "relaxable" if zero_reason in {"subcategory_no_candidate", "soft_preference_no_candidate", "expansion_no_candidate"} else "non_relaxable"
+        zero_scope = (
+            "relaxable"
+            if zero_reason in {"subcategory_no_candidate", "soft_preference_no_candidate", "expansion_no_candidate"}
+            else "non_relaxable"
+        )
     filters = {
         "category": category,
         "subcategory": subcategory,
@@ -1789,7 +1821,9 @@ def _stage_timing_summary(
     started_at: float,
     fusion_elapsed_ms: float,
 ) -> dict[str, Any]:
-    tier_ms = {str(item.get("tier")): float(item.get("elapsed_ms") or 0) for item in tier_attempts if isinstance(item, dict)}
+    tier_ms = {
+        str(item.get("tier")): float(item.get("elapsed_ms") or 0) for item in tier_attempts if isinstance(item, dict)
+    }
     return {
         "pre_filter_ms": float(pre_filter_summary.get("elapsed_ms") or 0),
         "fast_ms": round(tier_ms.get("fast", 0.0), 2),
@@ -1808,15 +1842,11 @@ def _rag_timing_summary(
     started_at: float,
 ) -> dict[str, Any]:
     stage_summaries = [
-        attempt.get("stage_timing_summary") or {}
-        for attempt in stage_attempts
-        if isinstance(attempt, dict)
+        attempt.get("stage_timing_summary") or {} for attempt in stage_attempts if isinstance(attempt, dict)
     ]
     stage_total_ms = sum(float(item.get("total_stage_ms") or 0) for item in stage_summaries)
     recall_total_ms = sum(
-        float(item.get("fast_ms") or 0)
-        + float(item.get("semantic_ms") or 0)
-        + float(item.get("enhanced_ms") or 0)
+        float(item.get("fast_ms") or 0) + float(item.get("semantic_ms") or 0) + float(item.get("enhanced_ms") or 0)
         for item in stage_summaries
     )
     fusion_total_ms = sum(float(item.get("fusion_ms") or 0) for item in stage_summaries)
@@ -1834,7 +1864,9 @@ def _tier_parallelism_summary(channel_timings: dict[str, Any], tier_attempts: li
     for timing in channel_timings.values():
         if isinstance(timing, dict):
             by_tier.setdefault(str(timing.get("tier") or "unknown"), []).append(timing)
-    tier_elapsed = {str(item.get("tier")): float(item.get("elapsed_ms") or 0) for item in tier_attempts if isinstance(item, dict)}
+    tier_elapsed = {
+        str(item.get("tier")): float(item.get("elapsed_ms") or 0) for item in tier_attempts if isinstance(item, dict)
+    }
     result: dict[str, Any] = {}
     for tier, timings in by_tier.items():
         elapsed_values = [float(item.get("elapsed_ms") or 0) for item in timings]
@@ -1845,7 +1877,11 @@ def _tier_parallelism_summary(channel_timings: dict[str, Any], tier_attempts: li
             "sum_channel_elapsed_ms": round(sum_elapsed, 2),
             "max_channel_elapsed_ms": round(max_elapsed, 2),
             "parallelism_ratio": round(sum_elapsed / max_elapsed, 2) if max_elapsed > 0 else 0,
-            "timeout_channels": [name for name, item in channel_timings.items() if isinstance(item, dict) and item.get("tier") == tier and item.get("timeout")],
+            "timeout_channels": [
+                name
+                for name, item in channel_timings.items()
+                if isinstance(item, dict) and item.get("tier") == tier and item.get("timeout")
+            ],
         }
     return result
 

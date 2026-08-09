@@ -2,13 +2,13 @@ from types import SimpleNamespace
 from unittest import TestCase
 
 from app.agent.graph.nodes.compose import _cards_from_ranked_products
-from app.agent.services.ranking_service import rerank_search_items
-from app.agent.services.recommendation_limit_service import (
+from app.agent.services.recommendation.limits import (
     DEFAULT_RECOMMENDATION_LIMIT,
     extract_recommendation_limit,
     resolve_recommendation_limit,
     search_limit_for_display,
 )
+from app.agent.services.recommendation.ranking import rerank_search_items
 
 
 class RecommendationLimitTest(TestCase):

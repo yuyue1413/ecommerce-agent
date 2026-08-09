@@ -22,7 +22,9 @@ from app.modules.search.rag_repository import (  # noqa: E402
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Check cloud PostgreSQL product_images embedding coverage and recall.")
-    parser.add_argument("--image-url", default="", help="Optional image URL or data URL used for a top-k image recall smoke test.")
+    parser.add_argument(
+        "--image-url", default="", help="Optional image URL or data URL used for a top-k image recall smoke test."
+    )
     parser.add_argument("--text", default="", help="Optional text sent with --image-url to multimodal embedding.")
     parser.add_argument("--top-k", type=int, default=5, help="Top-k for optional image recall smoke test.")
     args = parser.parse_args()

@@ -84,7 +84,9 @@ def build_rows(dataset: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str 
 
     active_area_codes = set(town_parent_codes)
     active_city_codes = {_city_code(area) for area in areas if area["code"] in active_area_codes}
-    active_province_codes = {f"{city['province']}0000" for city in city_rows.values() if city["code"] in active_city_codes}
+    active_province_codes = {
+        f"{city['province']}0000" for city in city_rows.values() if city["code"] in active_city_codes
+    }
 
     rows: list[tuple[str, str | None, str, str, int, bool]] = []
     rows.extend(

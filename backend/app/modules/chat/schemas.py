@@ -2,7 +2,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.modules.commerce.cart_schemas import CartResponse
+from app.modules.commerce.cart.schemas import CartResponse
 
 
 class ChatAttachment(BaseModel):

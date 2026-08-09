@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 
 from app.agent.graph.state import AgentOutputEvent
 from app.modules.chat.schemas import ChatStreamRequest
-from app.agent.services import chat_stream_service as chat_service
+from app.agent.services import chat_service
 
 
 class _DoneRunner:
@@ -93,4 +93,3 @@ class ChatServiceTraceOrderTest(IsolatedAsyncioTestCase):
         self.assertTrue(chunks)
         self.assertFalse(any("event: trace_ref" in chunk for chunk in chunks))
         self.assertEqual([], trace_steps)
-

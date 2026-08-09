@@ -9,9 +9,9 @@ from app.agent.graph.nodes.base import BaseNode, lock_clarification_analysis
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
 from app.agent.schemas.intent import CompareType, RouteIntent
 from app.agent.services.clarification_service import combine_clarification_answer
-from app.agent.services.constraint_scope_service import scope_previous_state_for_message
-from app.agent.services.memory_apply_service import extract_preference_candidates
-from app.agent.services.unified_planning_service import (
+from app.agent.services.context.memory import extract_preference_candidates
+from app.agent.services.context.scope import scope_previous_state_for_message
+from app.agent.services.planning.service import (
     UnifiedPlanningResult,
     deterministic_unified_planning,
     plan_message_with_unified_llm,
@@ -206,7 +206,9 @@ def _apply_planning_dispatch(state: AgentGraphState) -> None:
     decision = state.router_decision
     if decision is None:
         return
-    execution_plan = state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+    execution_plan = (
+        state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+    )
     next_route = str(execution_plan.get("next_route") or "")
     need_search = bool(execution_plan.get("need_search"))
     action = "static_response"

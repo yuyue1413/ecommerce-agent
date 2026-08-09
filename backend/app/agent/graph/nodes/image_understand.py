@@ -7,7 +7,7 @@ from typing import Any
 from app.agent.graph.nodes.base import BaseNode
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
 from app.agent.schemas.intent import RouteIntent, ShoppingIntent
-from app.agent.services.image_understanding_service import understand_product_images
+from app.agent.services.multimodal.image_understanding import understand_product_images
 
 
 class ImageUnderstandNode(BaseNode):

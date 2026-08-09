@@ -44,7 +44,9 @@ class CartToolNode(BaseNode):
                 state.current_state["last_cart_action"] = {"action": "clear"}
                 for item_id in item_ids:
                     state.tool_requests = [ToolRequest(name="delete_cart_item", args={"item_id": item_id})]
-                    await run_tool_requests(context, state, allowed_names={"delete_cart_item"}, trace_step=self.trace_step)
+                    await run_tool_requests(
+                        context, state, allowed_names={"delete_cart_item"}, trace_step=self.trace_step
+                    )
                 if not item_ids:
                     state.tool_requests = []
                 state.current_state.pop("pending_cart_action", None)

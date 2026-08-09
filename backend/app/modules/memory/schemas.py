@@ -42,4 +42,3 @@ class AgentMemory(BaseModel):
     structured_data: dict[str, Any] = Field(default_factory=dict)
     importance: float = Field(default=0.5, ge=0.0, le=1.0)
     created_at: datetime | None = None
-

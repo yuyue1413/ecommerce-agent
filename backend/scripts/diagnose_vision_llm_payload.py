@@ -28,7 +28,7 @@ except Exception:
 import httpx  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from app.agent.services.image_understanding_service import (  # noqa: E402
+from app.agent.services.multimodal.image_understanding import (  # noqa: E402
     _chat_completions_endpoint,
     _extract_json_object,
 )
@@ -292,19 +292,13 @@ def _request_summary(payload: dict[str, Any]) -> dict[str, Any]:
 def _summarize_root_cause(results: list[dict[str, Any]]) -> list[str]:
     lines: list[str] = []
     json_mode_failures = [
-        item
-        for item in results
-        if item.get("request", {}).get("has_response_format") and not item.get("ok")
+        item for item in results if item.get("request", {}).get("has_response_format") and not item.get("ok")
     ]
     json_mode_successes = [
-        item
-        for item in results
-        if item.get("request", {}).get("has_response_format") and item.get("ok")
+        item for item in results if item.get("request", {}).get("has_response_format") and item.get("ok")
     ]
     no_json_successes = [
-        item
-        for item in results
-        if not item.get("request", {}).get("has_response_format") and item.get("ok")
+        item for item in results if not item.get("request", {}).get("has_response_format") and item.get("ok")
     ]
     status_400 = [item for item in results if item.get("status_code") == 400]
     timeouts = [item for item in results if item.get("exception") in {"ReadTimeout", "TimeoutError"}]
@@ -338,11 +332,7 @@ def _summarize_root_cause(results: list[dict[str, Any]]) -> list[str]:
             "未发现不带 response_format 的成功多模态请求；需要检查模型是否支持 image_url 多模态输入或图片格式是否被供应商接受。"
         )
 
-    parse_failures = [
-        item
-        for item in results
-        if item.get("ok") and not item.get("response_json", {}).get("parse_ok")
-    ]
+    parse_failures = [item for item in results if item.get("ok") and not item.get("response_json", {}).get("parse_ok")]
     if parse_failures:
         lines.append(
             "部分 200 响应无法直接解析为 JSON；去掉 JSON mode 后必须依赖 prompt 和 _extract_json_object 容错解析。"
@@ -391,7 +381,9 @@ async def main() -> None:
         default=[],
         help="Local image path. Repeat to test multiple images. Defaults to backend/var/1.jpg,2.jpg,3.jpg when present.",
     )
-    parser.add_argument("--message", default="找一找图片中的同款商品", help="User message included in the vision prompt.")
+    parser.add_argument(
+        "--message", default="找一找图片中的同款商品", help="User message included in the vision prompt."
+    )
     parser.add_argument("--timeout", type=float, default=35.0, help="Per-request HTTP timeout seconds.")
     parser.add_argument("--max-tokens", type=int, default=256, help="Max tokens for each probe request.")
     parser.add_argument("--max-side", type=int, default=768, help="Max image side before base64 encoding.")

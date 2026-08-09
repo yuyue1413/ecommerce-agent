@@ -5,8 +5,9 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from app.modules.commerce import address_region_service, order_service
-from app.modules.commerce.order_schemas import AddressRequest
+from app.modules.commerce.addresses import service as address_region_service
+from app.modules.commerce.orders import service as order_service
+from app.modules.commerce.orders.schemas import AddressRequest
 
 
 class AddressRequestValidationTest(TestCase):

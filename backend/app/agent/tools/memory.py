@@ -35,6 +35,7 @@ class GetUserMemoryTool(BaseTool[EmptyMemoryInput]):
             from app.modules.memory.service import list_user_preferences as list_preferences_func
         if list_memories_func is None:
             if custom_preferences_func:
+
                 async def list_memories_func(*, user_id, limit=5):
                     return []
             else:

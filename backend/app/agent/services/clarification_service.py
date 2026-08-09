@@ -58,7 +58,9 @@ async def assess_catalog_clarification(message: str, analysis: dict | None = Non
         )
         if wants_clarify:
             return build_choice_clarification(message=message, analysis=analysis, max_groups=1)
-        return ChoiceClarification(action="direct", question="", groups=[], allow_custom=False, facet_source="unavailable")
+        return ChoiceClarification(
+            action="direct", question="", groups=[], allow_custom=False, facet_source="unavailable"
+        )
 
     candidate_count = int(facets.get("candidate_count") or 0)
     if candidate_count <= 0 and not _has_hard_constraints(analysis):
@@ -159,7 +161,9 @@ async def _load_facets(*, message: str, analysis: dict[str, Any]) -> dict[str, A
         from app.modules.catalog.product_repository import fetch_product_facets
 
         rewrite = analysis.get("search_rewrite") if isinstance(analysis.get("search_rewrite"), dict) else {}
-        effective = analysis.get("effective_constraints") if isinstance(analysis.get("effective_constraints"), dict) else {}
+        effective = (
+            analysis.get("effective_constraints") if isinstance(analysis.get("effective_constraints"), dict) else {}
+        )
         query = str(
             effective.get("query")
             or rewrite.get("search_query")
@@ -185,7 +189,10 @@ async def _load_facets(*, message: str, analysis: dict[str, Any]) -> dict[str, A
                 if analysis.get("max_price") is not None
                 else rewrite.get("max_price")
             ),
-            excluded_terms=effective.get("excluded_terms") or rewrite.get("excluded_terms") or analysis.get("excluded_terms") or [],
+            excluded_terms=effective.get("excluded_terms")
+            or rewrite.get("excluded_terms")
+            or analysis.get("excluded_terms")
+            or [],
             brand=effective.get("brand") or rewrite.get("brand") or analysis.get("brand"),
             attributes=effective.get("attributes") or rewrite.get("attributes") or analysis.get("attributes") or {},
         )
@@ -220,7 +227,9 @@ def _has_hard_constraints(analysis: dict[str, Any]) -> bool:
     if analysis.get("attributes") or rewrite.get("attributes") or effective.get("attributes"):
         return True
     clarification_filter = analysis.get("clarification_filter")
-    return isinstance(clarification_filter, dict) and any(value not in (None, "", []) for value in clarification_filter.values())
+    return isinstance(clarification_filter, dict) and any(
+        value not in (None, "", []) for value in clarification_filter.values()
+    )
 
 
 def _from_facets(*, message: str, analysis: dict[str, Any], facets: dict[str, Any]) -> ChoiceClarification | None:
@@ -461,7 +470,9 @@ def _generic_fallback(*, message: str, analysis: dict[str, Any]) -> ChoiceClarif
                 title="更看重什么",
                 options=[
                     ClarificationOption(id="value", option_id="priority_value", label="性价比", value="更看重性价比"),
-                    ClarificationOption(id="quality", option_id="priority_quality", label="品质体验", value="更看重品质体验"),
+                    ClarificationOption(
+                        id="quality", option_id="priority_quality", label="品质体验", value="更看重品质体验"
+                    ),
                     ClarificationOption(
                         id="no_limit",
                         option_id="priority_no_limit",

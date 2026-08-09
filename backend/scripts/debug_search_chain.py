@@ -173,7 +173,11 @@ async def _run_image_understand_or_timeout(
             "visual_terms": [],
             "visual_attributes": {},
             "image_intent": state.analysis.get("image_intent")
-            or ((state.analysis.get("execution_plan") or {}).get("image_intent") if isinstance(state.analysis.get("execution_plan"), dict) else None)
+            or (
+                (state.analysis.get("execution_plan") or {}).get("image_intent")
+                if isinstance(state.analysis.get("execution_plan"), dict)
+                else None
+            )
             or "same_product",
             "same_product_likelihood": None,
             "style_summary": None,
@@ -363,7 +367,9 @@ async def _run_case(
         )
 
         route = _planning_next_route(state)
-        execution_plan = state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+        execution_plan = (
+            state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+        )
         need_image = bool(execution_plan.get("need_image_understand"))
         if route == "shopping_text":
             events.extend(
@@ -407,8 +413,10 @@ async def _run_case(
                         timeout_seconds=30,
                         node_timings=node_timings,
                     )
+                )
+            events.extend(
+                await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings)
             )
-            events.extend(await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings))
         elif route == "shopping_image" or need_image:
             events.extend(
                 await _run_image_understand_or_timeout(
@@ -481,9 +489,13 @@ async def _run_case(
                             node_timings=node_timings,
                         )
                     )
-            events.extend(await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings))
+            events.extend(
+                await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings)
+            )
         elif route in {"static", "general", "out_of_scope", "compose", "blocked", "clarify"}:
-            events.extend(await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings))
+            events.extend(
+                await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings)
+            )
         else:
             events.extend(
                 await _run_timed_node(
@@ -526,7 +538,9 @@ async def _run_case(
                         node_timings=node_timings,
                     )
                 )
-            events.extend(await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings))
+            events.extend(
+                await _compose_timed(context, state, timeout_seconds=compose_timeout, node_timings=node_timings)
+            )
     except Exception as exc:  # noqa: BLE001 - diagnostic script should keep going.
         error = {
             "type": type(exc).__name__,
@@ -552,25 +566,39 @@ async def _run_case(
         "question": question,
         "error": error,
         "planning": planning,
-        "unified_planning_timing": state.current_state.get("unified_planning_timing") or state.analysis.get("unified_planning_timing") or {},
+        "unified_planning_timing": state.current_state.get("unified_planning_timing")
+        or state.analysis.get("unified_planning_timing")
+        or {},
         "planning_source": (state.analysis or {}).get("planning_source"),
         "router": state.router_decision.model_dump(mode="json") if state.router_decision else None,
         "action": state.action,
         "allowed_tools": state.allowed_tools,
         "guard_block_reason": state.guard_block_reason,
         "search_request_builder": state.current_state.get("search_request_builder") or {},
-        "image_understanding": state.current_state.get("image_understanding") or state.analysis.get("image_understanding") or {},
+        "image_understanding": state.current_state.get("image_understanding")
+        or state.analysis.get("image_understanding")
+        or {},
         "visual_terms": state.current_state.get("visual_terms") or state.analysis.get("visual_terms") or [],
-        "visual_attributes": state.current_state.get("visual_attributes") or state.analysis.get("visual_attributes") or {},
-        "visual_category_infer": state.current_state.get("visual_category_infer") or state.analysis.get("visual_category_infer") or {},
-        "effective_constraints": state.current_state.get("effective_constraints") or state.analysis.get("effective_constraints") or state.effective_constraints,
-        "search_rewrite": state.current_state.get("last_search_rewrite") or state.analysis.get("search_rewrite") or state.search_rewrite,
+        "visual_attributes": state.current_state.get("visual_attributes")
+        or state.analysis.get("visual_attributes")
+        or {},
+        "visual_category_infer": state.current_state.get("visual_category_infer")
+        or state.analysis.get("visual_category_infer")
+        or {},
+        "effective_constraints": state.current_state.get("effective_constraints")
+        or state.analysis.get("effective_constraints")
+        or state.effective_constraints,
+        "search_rewrite": state.current_state.get("last_search_rewrite")
+        or state.analysis.get("search_rewrite")
+        or state.search_rewrite,
         "tool_requests": [{"name": item.name, "args": item.args} for item in state.tool_requests],
         "search_products_args": search_args,
         "plan_to_search_diff": plan_diff,
         "rule_added_terms": plan_diff["rule_added_terms"],
         "rule_removed_terms": plan_diff["rule_removed_terms"],
-        "search_arg_source_map": (state.current_state.get("search_arg_source_map") or state.analysis.get("search_arg_source_map") or {}),
+        "search_arg_source_map": (
+            state.current_state.get("search_arg_source_map") or state.analysis.get("search_arg_source_map") or {}
+        ),
         "search_metadata": metadata if isinstance(metadata, dict) else {},
         "search_items": _summarize_items(items),
         "ranked_products": _summarize_ranked(state.ranked_products),
@@ -870,7 +898,8 @@ def _recall_report(
                 "skip_reason": attempt.get("skip_reason"),
                 "zero_reason": attempt.get("zero_reason"),
                 "zero_scope": attempt.get("zero_scope"),
-                "stage_pre_filter_summary": attempt.get("stage_pre_filter_summary") or attempt.get("pre_filter_summary"),
+                "stage_pre_filter_summary": attempt.get("stage_pre_filter_summary")
+                or attempt.get("pre_filter_summary"),
                 "pre_filter_summary": attempt.get("pre_filter_summary"),
                 "stage_timing_summary": attempt.get("stage_timing_summary"),
                 "tier_parallelism_summary": attempt.get("tier_parallelism_summary"),
@@ -887,13 +916,19 @@ def _recall_report(
         "queries": {
             "input": metadata.get("input") or {},
             "executed": metadata.get("executed") or {},
-            "terms": (metadata.get("search_degradation") or {}).get("terms") if isinstance(metadata.get("search_degradation"), dict) else [],
+            "terms": (metadata.get("search_degradation") or {}).get("terms")
+            if isinstance(metadata.get("search_degradation"), dict)
+            else [],
         },
         "filters": {
             "filters": metadata.get("filters") or {},
             "constraints": metadata.get("constraints") or {},
-            "relaxed_constraints": (metadata.get("search_degradation") or {}).get("relaxed_constraints") if isinstance(metadata.get("search_degradation"), dict) else [],
-            "dropped_soft_terms": (metadata.get("search_degradation") or {}).get("dropped_soft_terms") if isinstance(metadata.get("search_degradation"), dict) else [],
+            "relaxed_constraints": (metadata.get("search_degradation") or {}).get("relaxed_constraints")
+            if isinstance(metadata.get("search_degradation"), dict)
+            else [],
+            "dropped_soft_terms": (metadata.get("search_degradation") or {}).get("dropped_soft_terms")
+            if isinstance(metadata.get("search_degradation"), dict)
+            else [],
             "price_relaxation_allowed": metadata.get("price_relaxation_allowed"),
             "product_validation": metadata.get("product_validation") or {},
             "core_product_type": metadata.get("core_product_type"),
@@ -911,7 +946,9 @@ def _recall_report(
         "zero_reason": metadata.get("zero_reason"),
         "zero_scope": metadata.get("zero_scope"),
         "stop_search": metadata.get("stop_search"),
-        "stage_pre_filter_summary": metadata.get("stage_pre_filter_summary") or metadata.get("pre_filter_summary") or {},
+        "stage_pre_filter_summary": metadata.get("stage_pre_filter_summary")
+        or metadata.get("pre_filter_summary")
+        or {},
         "pre_filter_summary": metadata.get("pre_filter_summary") or {},
         "stage_timing_summary": metadata.get("stage_timing_summary") or {},
         "tier_parallelism_summary": metadata.get("tier_parallelism_summary") or {},
@@ -996,7 +1033,9 @@ def _chain_assessment(case: dict[str, Any]) -> list[str]:
         if diff.get("matched"):
             result.append("✅ search_products 参数与 UnifiedPlanning.search_plan 保持一致，没有规则扩词/删词。")
         elif has_image_attachment:
-            result.append(f"提示：图文路径中，visual_category/guard 会基于图片信号改写 search_products 参数：{diff.get('mismatches')}")
+            result.append(
+                f"提示：图文路径中，visual_category/guard 会基于图片信号改写 search_products 参数：{diff.get('mismatches')}"
+            )
         else:
             result.append(f"❌ search_products 参数与 planning 不一致：{diff.get('mismatches')}")
     elif execution.get("need_search"):
@@ -1021,10 +1060,16 @@ def _chain_assessment(case: dict[str, Any]) -> list[str]:
         ranking_missing = not case.get("ranking_summary")
         node_timing_missing = not case.get("node_timing_summary")
         if missing or ranking_missing or node_timing_missing:
-            extra = [*missing, *(["ranking_summary"] if ranking_missing else []), *(["node_timing_summary"] if node_timing_missing else [])]
+            extra = [
+                *missing,
+                *(["ranking_summary"] if ranking_missing else []),
+                *(["node_timing_summary"] if node_timing_missing else []),
+            ]
             result.append(f"❌ 调试报告缺少验收字段：{extra}。")
         else:
-            result.append("✅ 调试报告包含 global/stage pre-filter、RAG timing、node timing、parallelism、fusion/ranking 摘要。")
+            result.append(
+                "✅ 调试报告包含 global/stage pre-filter、RAG timing、node timing、parallelism、fusion/ranking 摘要。"
+            )
         if execution_policy:
             result.append(
                 "✅ RAG execution_policy 已记录："
@@ -1079,25 +1124,53 @@ def _case_specific_assertions(case: dict[str, Any]) -> list[str]:
         bad_terms = {"T恤", "短袖", "连衣裙"}
         all_terms = _flatten_terms([metadata.get("valid_products"), assistant_text])
         leaked = sorted(term for term in bad_terms if any(term in value for value in all_terms))
-        result.append("✅ Case 1 有效推荐/回复未出现 T恤/短袖/连衣裙 补位。" if not leaked else f"❌ Case 1 有效结果出现跨类型补位：{leaked}")
+        result.append(
+            "✅ Case 1 有效推荐/回复未出现 T恤/短袖/连衣裙 补位。"
+            if not leaked
+            else f"❌ Case 1 有效结果出现跨类型补位：{leaked}"
+        )
         candidate_terms = _flatten_terms([metadata.get("filtered_products"), metadata.get("valid_products")])
         candidate_leaked = sorted(term for term in bad_terms if any(term in value for value in candidate_terms))
-        result.append("✅ Case 1 候选池未引入 T恤/短袖/连衣裙。" if not candidate_leaked else f"❌ Case 1 候选池仍有跨类型商品：{candidate_leaked}")
-        result.append("✅ Case 1 回复没有建议直接涨预算。" if "6000" not in assistant_text and "放宽到" not in assistant_text else "❌ Case 1 回复出现了预算放宽建议。")
+        result.append(
+            "✅ Case 1 候选池未引入 T恤/短袖/连衣裙。"
+            if not candidate_leaked
+            else f"❌ Case 1 候选池仍有跨类型商品：{candidate_leaked}"
+        )
+        result.append(
+            "✅ Case 1 回复没有建议直接涨预算。"
+            if "6000" not in assistant_text and "放宽到" not in assistant_text
+            else "❌ Case 1 回复出现了预算放宽建议。"
+        )
     if "酒精" in question:
         metadata_constraints = metadata.get("constraints") if isinstance(metadata.get("constraints"), dict) else {}
         negatives = _flatten_terms([args.get("negative_constraints"), metadata_constraints.get("negative")])
-        result.append("✅ Case 2 酒精进入 negative_constraints。" if any("酒精" in term for term in negatives) else "❌ Case 2 未看到酒精负向约束。")
+        result.append(
+            "✅ Case 2 酒精进入 negative_constraints。"
+            if any("酒精" in term for term in negatives)
+            else "❌ Case 2 未看到酒精负向约束。"
+        )
     if "拍照" in question and "手机" in question:
-        result.append("✅ Case 3 未触发 image_unavailable。" if case.get("guard_block_reason") != "image_unavailable" else "❌ Case 3 被误判为图片不可用。")
+        result.append(
+            "✅ Case 3 未触发 image_unavailable。"
+            if case.get("guard_block_reason") != "image_unavailable"
+            else "❌ Case 3 被误判为图片不可用。"
+        )
         metadata_constraints = metadata.get("constraints") if isinstance(metadata.get("constraints"), dict) else {}
         hard_terms = _flatten_terms([args.get("hard_constraints"), metadata_constraints.get("hard")])
-        result.append("✅ Case 3 预算 4000 进入硬约束。" if any("4000" in term or "max_price" in term for term in hard_terms) else "❌ Case 3 预算没有进入硬约束。")
-        result.append("✅ Case 3 回复没有建议直接涨到 6000。" if "6000" not in assistant_text else "❌ Case 3 回复建议涨到 6000。")
+        result.append(
+            "✅ Case 3 预算 4000 进入硬约束。"
+            if any("4000" in term or "max_price" in term for term in hard_terms)
+            else "❌ Case 3 预算没有进入硬约束。"
+        )
+        result.append(
+            "✅ Case 3 回复没有建议直接涨到 6000。" if "6000" not in assistant_text else "❌ Case 3 回复建议涨到 6000。"
+        )
     if "敏感肌" in question:
         ranked = case.get("ranked_products") or []
         has_risk_field = any("risk_penalty" in (item.get("score_breakdown") or {}) for item in ranked)
-        result.append("✅ Case 4 rerank 输出 risk_penalty 字段。" if has_risk_field else "❌ Case 4 未看到 rerank 风险分。")
+        result.append(
+            "✅ Case 4 rerank 输出 risk_penalty 字段。" if has_risk_field else "❌ Case 4 未看到 rerank 风险分。"
+        )
     if "防晒" in question:
         core_type = str(metadata.get("core_product_type") or args.get("core_product_type") or "")
         valid_terms = _flatten_terms([metadata.get("valid_products"), assistant_text])
@@ -1145,7 +1218,10 @@ def _is_external_dependency_error(error: Any) -> bool:
     if not isinstance(error, dict):
         return False
     text = f"{error.get('type') or ''} {error.get('message') or ''} {error.get('traceback') or ''}"
-    return any(marker in text for marker in ["EMBEDDING_UNAVAILABLE", "Embedding service request failed", "LLM service request failed"])
+    return any(
+        marker in text
+        for marker in ["EMBEDDING_UNAVAILABLE", "Embedding service request failed", "LLM service request failed"]
+    )
 
 
 def _format_error_summary(error: dict[str, Any]) -> str:
@@ -1155,11 +1231,15 @@ def _format_error_summary(error: dict[str, Any]) -> str:
         f"- 消息：`{_truncate(message, 180)}`",
     ]
     if _is_external_dependency_error(error):
-        lines.append("- 说明：这是外部 LLM/Embedding 服务不可用导致的执行中断；下方仍会基于 search_products 参数展示计划中的 RAG 召回方式。")
+        lines.append(
+            "- 说明：这是外部 LLM/Embedding 服务不可用导致的执行中断；下方仍会基于 search_products 参数展示计划中的 RAG 召回方式。"
+        )
     else:
         traceback_text = str(error.get("traceback") or "").strip()
         if traceback_text:
-            lines.append(f"- traceback 摘要：`{_truncate(traceback_text.splitlines()[-1] if traceback_text.splitlines() else traceback_text, 180)}`")
+            lines.append(
+                f"- traceback 摘要：`{_truncate(traceback_text.splitlines()[-1] if traceback_text.splitlines() else traceback_text, 180)}`"
+            )
     return "\n".join(lines)
 
 
@@ -1338,7 +1418,9 @@ def _format_rag_steps(
     lines: list[str] = []
     degradation = metadata.get("search_degradation") if isinstance(metadata.get("search_degradation"), dict) else {}
     execution_policy = metadata.get("execution_policy") if isinstance(metadata.get("execution_policy"), dict) else {}
-    global_pre_filter = metadata.get("global_pre_filter_summary") if isinstance(metadata.get("global_pre_filter_summary"), dict) else {}
+    global_pre_filter = (
+        metadata.get("global_pre_filter_summary") if isinstance(metadata.get("global_pre_filter_summary"), dict) else {}
+    )
     rag_timing = metadata.get("rag_timing_summary") if isinstance(metadata.get("rag_timing_summary"), dict) else {}
     lines.extend(
         [
@@ -1391,7 +1473,9 @@ def _format_rag_steps(
                 "",
                 f"##### Stage {index}: `{attempt.get('stage')}`",
                 "",
-                _format_pre_filter_summary(attempt.get("stage_pre_filter_summary") or attempt.get("pre_filter_summary") or {}),
+                _format_pre_filter_summary(
+                    attempt.get("stage_pre_filter_summary") or attempt.get("pre_filter_summary") or {}
+                ),
                 _format_stage_timing_summary(attempt.get("stage_timing_summary") or {}),
                 f"- 本阶段查询：{_inline_kv(_stage_summary(attempt))}",
                 f"- 本阶段结果：RAG 命中 `{attempt.get('rag_hits', 0)}`，catalog 命中 `{attempt.get('catalog_hits', 0)}`，"
@@ -1441,7 +1525,9 @@ def _format_rag_steps(
                 f"证据：{_join_terms([piece.get('chunk_type') for piece in evidence])}。"
             )
         if valid_products:
-            lines.append("- 保留原因：" + _inline_kv({"valid_products": _product_reason_lines(valid_products, "kept_reasons")}))
+            lines.append(
+                "- 保留原因：" + _inline_kv({"valid_products": _product_reason_lines(valid_products, "kept_reasons")})
+            )
     if filtered_products:
         lines.extend(["", "##### 最终过滤商品", ""])
         for line in _product_reason_lines(filtered_products, "invalid_reasons")[:8]:
@@ -1469,7 +1555,12 @@ def _multimodal_recall_display(metadata: dict[str, Any]) -> dict[str, Any]:
     ]
     result = {key: metadata.get(key) for key in keys if key in metadata and metadata.get(key) not in (None, "", [], {})}
     if result:
-        for key in ("image_recall_raw_hits", "image_recall_valid_hits", "visual_text_recall_raw_hits", "visual_text_recall_valid_hits"):
+        for key in (
+            "image_recall_raw_hits",
+            "image_recall_valid_hits",
+            "visual_text_recall_raw_hits",
+            "visual_text_recall_valid_hits",
+        ):
             result.setdefault(key, int(metadata.get(key) or 0))
     return result
 
@@ -1498,7 +1589,7 @@ def _format_planned_rag_steps(search_args: dict[str, Any]) -> str:
             "",
             "##### 最终召回商品",
             "",
-            "- 本次未拿到 RAG metadata，因此没有真实召回结果；请优先检查运行错误摘要中的外部依赖。"
+            "- 本次未拿到 RAG metadata，因此没有真实召回结果；请优先检查运行错误摘要中的外部依赖。",
         ]
     )
     return "\n".join(lines)
@@ -1647,15 +1738,9 @@ def _planned_recall_channels(search_args: dict[str, Any], stage: str) -> dict[st
         ]
     )
     expansion_terms = _unique_texts(search_args.get("query_expansion_terms") or [])
-    embedding_terms = _unique_texts([*base_terms, *(expansion_terms if stage in {"expansion", "same_category_catalog", "drop_subcategory"} else [])])
-    filters = {
-        "category": search_args.get("category"),
-        "subcategory": search_args.get("subcategory") if stage != "drop_subcategory" else None,
-        "min_price": search_args.get("min_price"),
-        "max_price": search_args.get("max_price"),
-        "brand": search_args.get("brand"),
-        "excluded_terms": search_args.get("excluded_terms") or [],
-    }
+    embedding_terms = _unique_texts(
+        [*base_terms, *(expansion_terms if stage in {"expansion", "same_category_catalog", "drop_subcategory"} else [])]
+    )
     channels: dict[str, Any] = {
         "dense_primary_recall": {
             "hits": "未执行",
@@ -1668,14 +1753,22 @@ def _planned_recall_channels(search_args: dict[str, Any], stage: str) -> dict[st
         "bm25_keyword_recall": {
             "hits": "未执行",
             "fields": ["title", "description", "tags", "review_summary", "chunk_content"],
-            "terms": _unique_texts([search_args.get("query"), *(search_args.get("recall_terms") or []), *(search_args.get("boost_terms") or [])]),
+            "terms": _unique_texts(
+                [
+                    search_args.get("query"),
+                    *(search_args.get("recall_terms") or []),
+                    *(search_args.get("boost_terms") or []),
+                ]
+            ),
             "method": "关键词召回，在标题/描述/标签/口碑摘要/chunk 文本上做关键词匹配",
             "top_products": ["未执行"],
         },
         "exact_title_tag_recall": {
             "hits": "未执行",
             "fields": ["title", "category", "subcategory", "tags"],
-            "terms": _unique_texts([search_args.get("subcategory"), search_args.get("category"), *(search_args.get("recall_terms") or [])]),
+            "terms": _unique_texts(
+                [search_args.get("subcategory"), search_args.get("category"), *(search_args.get("recall_terms") or [])]
+            ),
             "method": "精确标题/标签召回，用类目词、细类词、商品名词和标签做精确或近精确匹配",
             "top_products": ["未执行"],
         },
@@ -1947,16 +2040,24 @@ async def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run text and image-text debug questions through the agent search chain."
     )
-    parser.add_argument("--base-url", default="http://localhost:8000", help="Base URL used to build public product/image URLs.")
+    parser.add_argument(
+        "--base-url", default="http://localhost:8000", help="Base URL used to build public product/image URLs."
+    )
     parser.add_argument("--output", help="Optional markdown output path.")
-    parser.add_argument("--question", action="append", help="Override default questions. Repeat this flag for multiple cases.")
+    parser.add_argument(
+        "--question", action="append", help="Override default questions. Repeat this flag for multiple cases."
+    )
     parser.add_argument(
         "--image-case",
         action="append",
         metavar="IMAGE::QUESTION",
         help="Add an image-text case. IMAGE is relative to backend/var unless absolute. Repeat for multiple cases.",
     )
-    parser.add_argument("--skip-default-image-cases", action="store_true", help="Run only text questions and custom --image-case values.")
+    parser.add_argument(
+        "--skip-default-image-cases",
+        action="store_true",
+        help="Run only text questions and custom --image-case values.",
+    )
     parser.add_argument("--planning-timeout", type=float, default=75.0, help="Per-case UnifiedPlanningNode timeout.")
     parser.add_argument("--image-timeout", type=float, default=45.0, help="Per-case ImageUnderstandNode timeout.")
     parser.add_argument("--search-timeout", type=float, default=90.0, help="Per-case SearchToolNode timeout.")

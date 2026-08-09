@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 from unittest import IsolatedAsyncioTestCase
 from uuid import uuid4
 
-from app.modules.commerce import order_service
-from app.modules.commerce.order_schemas import CreateOrderRequest
+from app.modules.commerce.orders import service as order_service
+from app.modules.commerce.orders.schemas import CreateOrderRequest
 
 
 class OrderServiceTest(IsolatedAsyncioTestCase):
@@ -20,7 +20,9 @@ class OrderServiceTest(IsolatedAsyncioTestCase):
         address_id = str(uuid4())
 
         async def fake_create_order_from_cart(*, user_id, address_id, clear_cart):
-            return _order_row(address_snapshot='{"receiver_name":"张三","phone":"13800000000","province":"上海","city":"上海市","detail":"人民路 1 号"}')
+            return _order_row(
+                address_snapshot='{"receiver_name":"张三","phone":"13800000000","province":"上海","city":"上海市","detail":"人民路 1 号"}'
+            )
 
         order_service.create_order_from_cart = fake_create_order_from_cart
 

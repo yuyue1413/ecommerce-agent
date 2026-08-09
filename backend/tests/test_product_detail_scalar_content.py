@@ -87,7 +87,9 @@ class ProductDetailScalarContentTest(IsolatedAsyncioTestCase):
         product_service.list_product_faqs = fake_list_product_faqs
         product_service.list_product_reviews = fake_list_product_reviews
 
-        detail = await product_service.get_product(base_url="http://testserver", product_id=product_id, user_id=str(user_id))
+        detail = await product_service.get_product(
+            base_url="http://testserver", product_id=product_id, user_id=str(user_id)
+        )
 
         self.assertEqual(3.5, detail.average_rating)
         self.assertEqual(2, detail.review_count)

@@ -4,7 +4,7 @@ from pydantic import ValidationError
 
 from app.agent.schemas.intent import UnifiedIntent, UnifiedPlanningDecision, UnifiedShoppingIntent
 from app.agent.services.hot_query_cache import clear_hot_query_caches
-from app.agent.services.unified_planning_service import deterministic_unified_planning, plan_message_with_unified_llm
+from app.agent.services.planning.service import deterministic_unified_planning, plan_message_with_unified_llm
 
 
 IMAGE_SAME_PRODUCT_DECISION = {
@@ -373,7 +373,11 @@ class UnifiedPlanningServiceTest(IsolatedAsyncioTestCase):
                 "static_type": "none",
                 "confidence": 0.7,
                 "normalized_user_need": "送礼 高级 不太贵",
-                "search_plan": {"query": "送礼 高级 不太贵", "preferences": ["送礼", "高级"], "recommendation_limit": 3},
+                "search_plan": {
+                    "query": "送礼 高级 不太贵",
+                    "preferences": ["送礼", "高级"],
+                    "recommendation_limit": 3,
+                },
                 "execution_plan": {
                     "need_search": False,
                     "search_tool": "none",

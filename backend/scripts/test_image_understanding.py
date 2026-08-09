@@ -26,7 +26,7 @@ except Exception:
     pass
 
 
-from app.agent.services.image_understanding_service import understand_product_images  # noqa: E402
+from app.agent.services.multimodal.image_understanding import understand_product_images  # noqa: E402
 
 
 def image_path_to_data_url(image_path: str) -> str:
@@ -34,7 +34,6 @@ def image_path_to_data_url(image_path: str) -> str:
     将本地图片压缩成较小 JPEG 后转成 data URL。
     避免原图太大导致视觉模型 ReadTimeout。
     """
-    import base64
     from io import BytesIO
     from pathlib import Path
 

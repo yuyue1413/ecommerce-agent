@@ -3,7 +3,7 @@ from unittest import IsolatedAsyncioTestCase
 
 from app.agent.tools.base import ToolContext
 from app.agent.tools.catalog import AddToCartTool, CompareProductsTool, SearchProductsTool
-from app.modules.commerce.cart_schemas import CartResponse
+from app.modules.commerce.cart.schemas import CartResponse
 
 
 class AgentToolsTest(IsolatedAsyncioTestCase):
@@ -66,8 +66,22 @@ class AgentToolsTest(IsolatedAsyncioTestCase):
         async def fake_fetch_products(product_refs):
             self.assertEqual(["p1", "p2"], product_refs)
             return [
-                {"id": "p1", "name": "Product A", "price": 100, "brand": "A", "category": "cat", "description": "A desc"},
-                {"id": "p2", "name": "Product B", "price": 120, "brand": "B", "category": "cat", "description": "B desc"},
+                {
+                    "id": "p1",
+                    "name": "Product A",
+                    "price": 100,
+                    "brand": "A",
+                    "category": "cat",
+                    "description": "A desc",
+                },
+                {
+                    "id": "p2",
+                    "name": "Product B",
+                    "price": 120,
+                    "brand": "B",
+                    "category": "cat",
+                    "description": "B desc",
+                },
             ]
 
         tool = CompareProductsTool(fetch_products_func=fake_fetch_products)

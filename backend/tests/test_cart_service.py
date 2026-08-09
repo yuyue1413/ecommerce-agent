@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.modules.commerce import cart_service
+from app.modules.commerce.cart import service as cart_service
 
 
 class CartServiceTest(IsolatedAsyncioTestCase):

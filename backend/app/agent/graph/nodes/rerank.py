@@ -3,9 +3,9 @@ from time import perf_counter
 
 from app.agent.graph.nodes.base import BaseNode, last_tool_result
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
-from app.agent.services.profile_conflict_service import find_profile_conflicts
-from app.agent.services.ranking_service import build_no_result_from_search, rerank_search_items
-from app.agent.services.recommendation_limit_service import resolve_recommendation_limit
+from app.agent.services.context.profile_conflict import find_profile_conflicts
+from app.agent.services.recommendation.limits import resolve_recommendation_limit
+from app.agent.services.recommendation.ranking import build_no_result_from_search, rerank_search_items
 
 
 class RerankNode(BaseNode):
@@ -82,7 +82,9 @@ class RerankNode(BaseNode):
                     "ranked_count": len(ranked),
                     "no_result": not ranked,
                     "final_stage": search_metadata.get("final_stage") if isinstance(search_metadata, dict) else None,
-                    "fallback_used": bool(search_metadata.get("fallback_used")) if isinstance(search_metadata, dict) else False,
+                    "fallback_used": bool(search_metadata.get("fallback_used"))
+                    if isinstance(search_metadata, dict)
+                    else False,
                     "recall_terms": recall_terms,
                     "recommendation_limit": display_limit,
                 },
@@ -122,7 +124,9 @@ def _recall_terms(metadata: object, state: AgentGraphState) -> list[str]:
     terms: list[object] = []
     if isinstance(metadata, dict):
         executed = metadata.get("executed") if isinstance(metadata.get("executed"), dict) else {}
-        search_degradation = metadata.get("search_degradation") if isinstance(metadata.get("search_degradation"), dict) else {}
+        search_degradation = (
+            metadata.get("search_degradation") if isinstance(metadata.get("search_degradation"), dict) else {}
+        )
         terms.extend([executed.get("query")])
         terms.extend(search_degradation.get("terms") or [])
     constraints = _effective_search_constraints(state)

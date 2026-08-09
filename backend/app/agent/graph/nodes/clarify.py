@@ -137,7 +137,9 @@ class ClarifyNode(BaseNode):
             state.analysis["effective_constraints"] = state.effective_constraints
             state.current_state["effective_constraints"] = state.effective_constraints
         if state.search_rewrite:
-            query = str(state.search_rewrite.get("search_query") or state.analysis.get("query") or state.request.message)
+            query = str(
+                state.search_rewrite.get("search_query") or state.analysis.get("query") or state.request.message
+            )
             if answer_text and answer_text not in query:
                 state.search_rewrite["search_query"] = f"{query} {answer_text}".strip()
             state.analysis["search_rewrite"] = state.search_rewrite

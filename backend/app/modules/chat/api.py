@@ -12,7 +12,7 @@ from app.modules.chat.url_service import (
     public_base_url_from_request,
 )
 from app.modules.chat.history_service import delete_user_chat_session, get_user_chat_session, list_user_chat_sessions
-from app.agent.services.chat_stream_service import stream_chat_events
+from app.agent.services.chat_service import stream_chat_events
 
 router = APIRouter()
 
@@ -78,7 +78,9 @@ async def get_chat_attachment_api(
 
 
 @router.get("/sessions", response_model=ChatHistorySessionListResponse)
-async def list_chat_sessions_api(current_user: UserPublic = Depends(get_current_user)) -> ChatHistorySessionListResponse:
+async def list_chat_sessions_api(
+    current_user: UserPublic = Depends(get_current_user),
+) -> ChatHistorySessionListResponse:
     return await list_user_chat_sessions(current_user.id)
 
 

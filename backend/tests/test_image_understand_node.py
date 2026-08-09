@@ -5,7 +5,7 @@ import app.agent.graph.nodes.image_understand as image_understand_node
 from app.agent.graph.nodes.image_understand import ImageUnderstandNode
 from app.agent.graph.state import AgentGraphState, GraphContext
 from app.agent.schemas.intent import IntentType, RouterDecision
-from app.agent.services.image_understanding_service import (
+from app.agent.services.multimodal.image_understanding import (
     ImageUnderstandingResult,
     _coerce_visual_payload,
     _extract_json_object,

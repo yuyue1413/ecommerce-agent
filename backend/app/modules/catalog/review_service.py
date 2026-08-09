@@ -11,11 +11,15 @@ async def list_reviews_for_product(product_id: str) -> ProductReviewListResponse
     try:
         rows = await list_product_reviews(product_id=product_id)
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
     return ProductReviewListResponse(items=[_review(row) for row in rows])
 
 
-async def rate_product(*, user_id: str, nickname: str, product_id: str, request: ProductReviewUpsertRequest) -> ProductReview:
+async def rate_product(
+    *, user_id: str, nickname: str, product_id: str, request: ProductReviewUpsertRequest
+) -> ProductReview:
     try:
         row = await upsert_product_review(
             user_id=UUID(user_id),
@@ -26,10 +30,14 @@ async def rate_product(*, user_id: str, nickname: str, product_id: str, request:
         )
     except ValueError as exc:
         if str(exc) == "PRODUCT_NOT_FOUND":
-            raise HTTPException(status_code=404, detail={"code": "PRODUCT_NOT_FOUND", "message": "Product not found"}) from exc
+            raise HTTPException(
+                status_code=404, detail={"code": "PRODUCT_NOT_FOUND", "message": "Product not found"}
+            ) from exc
         raise
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
     return _review(row)
 
 

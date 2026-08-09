@@ -27,7 +27,9 @@ class RagParallelRecallTest(IsolatedAsyncioTestCase):
         async def fake_embed_query(text: str):
             return [0.1, 0.2]
 
-        async def fake_embed_multimodal_query(text: str, image_refs: list[str] | None = None, image_urls: list[str] | None = None):
+        async def fake_embed_multimodal_query(
+            text: str, image_refs: list[str] | None = None, image_urls: list[str] | None = None
+        ):
             assert image_refs or image_urls
             return [0.3, 0.4]
 

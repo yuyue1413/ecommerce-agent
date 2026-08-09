@@ -10,7 +10,9 @@ from app.core.runtime_cache import TTLCache, fingerprint_payload
 _public_rating_summary_cache = TTLCache(max_size=512, default_ttl_seconds=60)
 
 
-async def fetch_product_rating_summaries(*, product_ids: list[str], user_id: UUID | None = None) -> dict[str, dict[str, Any]]:
+async def fetch_product_rating_summaries(
+    *, product_ids: list[str], user_id: UUID | None = None
+) -> dict[str, dict[str, Any]]:
     if not product_ids:
         return {}
     cache_key = _public_rating_summary_cache_key(product_ids=product_ids, user_id=user_id)
@@ -58,7 +60,9 @@ async def fetch_product_rating_summaries(*, product_ids: list[str], user_id: UUI
         for row in rows
     }
     for product_id in product_ids:
-        result.setdefault(product_id, {"product_id": product_id, "average_rating": None, "review_count": 0, "my_rating": None})
+        result.setdefault(
+            product_id, {"product_id": product_id, "average_rating": None, "review_count": 0, "my_rating": None}
+        )
     for row in mine_rows:
         result[str(row["product_id"])]["my_rating"] = int(row["rating"])
     if cache_key is not None:

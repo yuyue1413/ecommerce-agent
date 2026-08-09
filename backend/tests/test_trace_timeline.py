@@ -58,13 +58,14 @@ class TraceTimelineFormatterTest(TestCase):
         self.assertEqual("success", timeline.status)
         self.assertEqual(162, timeline.total_latency_ms)
         self.assertIn("shopping", timeline.summary)
-        self.assertEqual(["request_received", "unified_planning_node", "rag_search"], [step.step_name for step in timeline.steps])
+        self.assertEqual(
+            ["request_received", "unified_planning_node", "rag_search"], [step.step_name for step in timeline.steps]
+        )
         self.assertEqual("***", timeline.steps[0].tool_args_summary["api_key"])
         self.assertEqual("***", timeline.steps[1].tool_args_summary["password"])
         self.assertEqual("***", timeline.steps[2].tool_args_summary["token"])
         self.assertIn("统一规划", timeline.steps[1].title)
         self.assertIn("检索商品库", timeline.steps[2].title)
-
 
     def test_trace_timeline_parses_jsonb_tool_args_returned_as_string(self):
         rows = [

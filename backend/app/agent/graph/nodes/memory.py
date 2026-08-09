@@ -4,7 +4,7 @@ from time import perf_counter
 from app.agent.graph.nodes.base import BaseNode, tool_context
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
 from app.agent.schemas.intent import RouteIntent
-from app.agent.services.memory_apply_service import apply_preferences_to_analysis
+from app.agent.services.context.memory import apply_preferences_to_analysis
 
 
 class MemoryLoadNode(BaseNode):

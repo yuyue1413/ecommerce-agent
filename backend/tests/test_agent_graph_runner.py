@@ -9,7 +9,7 @@ from app.agent.graph.runner import AgentGraphRunner
 from app.agent.graph.state import AgentGraphState, GraphContext
 from app.agent.tools.base import BaseTool, ToolContext, ToolResult
 from app.agent.tools.registry import ToolRegistry
-from app.modules.commerce.cart_schemas import CartResponse
+from app.modules.commerce.cart.schemas import CartResponse
 from app.modules.chat.schemas import ChatAttachment, ChatStreamRequest
 from app.agent.schemas.intent import IntentType, RouterDecision, RouterSlots
 from app.modules.catalog.product_schemas import ProductSummary
@@ -207,7 +207,9 @@ class FakeCompareTool(BaseTool):
         from app.modules.chat.schemas import ChatCompareTableEvent
 
         self.calls += 1
-        table = ChatCompareTableEvent(columns=["维度", "A", "B"], rows=[["价格", "99", "120"]], conclusion="A is cheaper.")
+        table = ChatCompareTableEvent(
+            columns=["维度", "A", "B"], rows=[["价格", "99", "120"]], conclusion="A is cheaper."
+        )
         return ToolResult(data={"table": table, "products": [{"id": "p1"}, {"id": "p2"}]}, summary="products=2")
 
 
@@ -324,7 +326,9 @@ class AgentGraphRunnerTest(IsolatedAsyncioTestCase):
     ) -> AgentGraphState:
         self._intent = intent
         return AgentGraphState(
-            request=ChatStreamRequest(message=message, user_id=str(user_id or uuid4()), clarification_answer=clarification_answer),
+            request=ChatStreamRequest(
+                message=message, user_id=str(user_id or uuid4()), clarification_answer=clarification_answer
+            ),
             session_id=session_id or uuid4(),
             trace_id="tr_test",
             response_message_id="m_test",
@@ -641,7 +645,7 @@ class AgentGraphRunnerTest(IsolatedAsyncioTestCase):
         registry.register(cart_tool)
         previous_state = {"last_product_cards": [{"product_id": "p1", "name": "Product A"}]}
 
-        events = [
+        _events = [
             event
             async for event in AgentGraphRunner().stream(
                 self._context(registry, [], []),

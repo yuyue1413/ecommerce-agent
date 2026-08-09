@@ -11,8 +11,21 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import get_settings
 from app.core.errors import DatabaseUnavailableError
-from app.modules.users.repository import create_user, fetch_user_by_account, fetch_user_by_id, touch_last_login, update_user_nickname
-from app.modules.users.schemas import AuthTokenResponse, LoginRequest, ProfileResponse, ProfileUpdateRequest, RegisterRequest, UserPublic
+from app.modules.users.repository import (
+    create_user,
+    fetch_user_by_account,
+    fetch_user_by_id,
+    touch_last_login,
+    update_user_nickname,
+)
+from app.modules.users.schemas import (
+    AuthTokenResponse,
+    LoginRequest,
+    ProfileResponse,
+    ProfileUpdateRequest,
+    RegisterRequest,
+    UserPublic,
+)
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -27,14 +40,18 @@ async def register_user(request: RegisterRequest) -> AuthTokenResponse:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_PASSWORD", "message": str(exc)}) from exc
     except UniqueViolationError as exc:
-        raise HTTPException(status_code=409, detail={"code": "ACCOUNT_EXISTS", "message": "Account already exists"}) from exc
+        raise HTTPException(
+            status_code=409, detail={"code": "ACCOUNT_EXISTS", "message": "Account already exists"}
+        ) from exc
     except asyncpg.PostgresError as exc:
         raise HTTPException(
             status_code=503,
             detail={"code": "DATABASE_SCHEMA_UNAVAILABLE", "message": "Database schema is not ready"},
         ) from exc
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
     return _token_response(user)
 
 
@@ -47,7 +64,9 @@ async def login_user(request: LoginRequest) -> AuthTokenResponse:
             detail={"code": "DATABASE_SCHEMA_UNAVAILABLE", "message": "Database schema is not ready"},
         ) from exc
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
 
     try:
         password_ok = user is not None and _verify_password(request.password, user["password_hash"])
@@ -55,7 +74,9 @@ async def login_user(request: LoginRequest) -> AuthTokenResponse:
         raise HTTPException(status_code=422, detail={"code": "INVALID_PASSWORD", "message": str(exc)}) from exc
 
     if not password_ok:
-        raise HTTPException(status_code=401, detail={"code": "INVALID_CREDENTIALS", "message": "Invalid account or password"})
+        raise HTTPException(
+            status_code=401, detail={"code": "INVALID_CREDENTIALS", "message": "Invalid account or password"}
+        )
     await touch_last_login(user["id"])
     return _token_response(user)
 
@@ -83,13 +104,19 @@ async def get_current_user(
         raise HTTPException(status_code=401, detail={"code": "UNAUTHORIZED", "message": "Missing bearer token"})
 
     try:
-        payload = jwt.decode(credentials.credentials, get_settings().jwt_secret_key, algorithms=[get_settings().jwt_algorithm])
+        payload = jwt.decode(
+            credentials.credentials, get_settings().jwt_secret_key, algorithms=[get_settings().jwt_algorithm]
+        )
         user_id = UUID(str(payload["sub"]))
         user = await fetch_user_by_id(user_id)
     except (jwt.PyJWTError, KeyError, ValueError) as exc:
-        raise HTTPException(status_code=401, detail={"code": "INVALID_TOKEN", "message": "Invalid bearer token"}) from exc
+        raise HTTPException(
+            status_code=401, detail={"code": "INVALID_TOKEN", "message": "Invalid bearer token"}
+        ) from exc
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
     except asyncpg.PostgresError as exc:
         raise HTTPException(
             status_code=503,
@@ -113,7 +140,9 @@ async def update_current_user_profile(user_id: str, request: ProfileUpdateReques
     try:
         user = await update_user_nickname(user_id=UUID(user_id), nickname=request.nickname)
     except DatabaseUnavailableError as exc:
-        raise HTTPException(status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "DATABASE_UNAVAILABLE", "message": "Database is unavailable"}
+        ) from exc
     except asyncpg.PostgresError as exc:
         raise HTTPException(
             status_code=503,

@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from app.agent.services.response_service import (
+from app.agent.services.response.service import (
     analyze_user_message,
     build_compare_table,
     resolve_cart_add_product,

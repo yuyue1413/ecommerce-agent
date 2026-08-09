@@ -49,7 +49,9 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "change-me-in-local-env"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = Field(default=43200, ge=1)
-    dev_default_account: str = Field(default="android-dev", validation_alias=AliasChoices("DEV_DEFAULT_ACCOUNT", "DEV_DEFAULT_USERNAME"))
+    dev_default_account: str = Field(
+        default="android-dev", validation_alias=AliasChoices("DEV_DEFAULT_ACCOUNT", "DEV_DEFAULT_USERNAME")
+    )
     dev_default_password: str = "android-dev"
 
     siliconflow_api_key: str = ""

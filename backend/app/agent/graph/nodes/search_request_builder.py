@@ -15,8 +15,8 @@ from app.agent.graph.nodes.guard_helpers import (
     valid_external_image_refs as _valid_external_image_refs,
 )
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext, ToolRequest
-from app.agent.services.visual_taxonomy_service import build_same_product_visual_query, normalize_text_taxonomy
-from app.agent.services.recommendation_limit_service import resolve_recommendation_limit, search_limit_for_display
+from app.agent.services.multimodal.visual_taxonomy import build_same_product_visual_query, normalize_text_taxonomy
+from app.agent.services.recommendation.limits import resolve_recommendation_limit, search_limit_for_display
 from app.agent.tools.catalog import SearchProductsInput
 from app.modules.catalog.catalog_taxonomy import normalize_category, product_type_by_id, resolve_product_type
 
@@ -103,7 +103,9 @@ def build_search_request(state: AgentGraphState) -> dict[str, Any]:
     planning = state.current_state.get("unified_planning") if isinstance(state.current_state, dict) else {}
     planning_search_plan = planning.get("search_plan") if isinstance(planning, dict) else None
     execution = planning.get("execution_plan") if isinstance(planning, dict) else {}
-    analysis_execution = state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+    analysis_execution = (
+        state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+    )
     execution = {**(analysis_execution or {}), **(execution or {})}
     next_route = str((execution or {}).get("next_route") or "").strip()
     if not isinstance(planning_search_plan, dict) and not isinstance(state.effective_constraints, dict):
@@ -284,7 +286,9 @@ def _normalize_search_plan(
     query = str(search_plan.get("query") or fallback_query or "").strip()
     raw_category = _blank(search_plan.get("raw_category"))
     subcategory = _blank(search_plan.get("subcategory"))
-    category = normalize_category(_blank(search_plan.get("category")), raw_category=raw_category, subcategory=subcategory)
+    category = normalize_category(
+        _blank(search_plan.get("category")), raw_category=raw_category, subcategory=subcategory
+    )
     excluded_terms = _unique(search_plan.get("excluded_terms") or [])
     preferences = _unique(search_plan.get("preferences") or [])
     boost_terms = _remove_excluded(_unique(search_plan.get("boost_terms") or preferences), excluded_terms)
@@ -301,14 +305,29 @@ def _normalize_search_plan(
         inferred_category = normalize_category(None, raw_category=raw_category, subcategory=subcategory)
         if inferred_category:
             category = inferred_category
-    hard_constraints = _unique([*(search_plan.get("hard_constraints") or []), *_hard_constraint_labels(search_plan, category, subcategory)])
-    negative_constraints = _unique([*(search_plan.get("negative_constraints") or []), *[f"exclude:{term}" for term in excluded_terms]])
-    soft_constraints = _remove_excluded(_unique([*(search_plan.get("soft_constraints") or []), *preferences, *boost_terms]), excluded_terms)
+    hard_constraints = _unique(
+        [*(search_plan.get("hard_constraints") or []), *_hard_constraint_labels(search_plan, category, subcategory)]
+    )
+    negative_constraints = _unique(
+        [*(search_plan.get("negative_constraints") or []), *[f"exclude:{term}" for term in excluded_terms]]
+    )
+    soft_constraints = _remove_excluded(
+        _unique([*(search_plan.get("soft_constraints") or []), *preferences, *boost_terms]), excluded_terms
+    )
     core_product_type = product_type.get("core_product_type") or _blank(search_plan.get("core_product_type"))
-    core_aliases = _unique([*(search_plan.get("core_product_aliases") or []), *(product_type.get("core_product_aliases") or [])])
+    core_aliases = _unique(
+        [*(search_plan.get("core_product_aliases") or []), *(product_type.get("core_product_aliases") or [])]
+    )
     taxonomy_path = _unique([*(search_plan.get("taxonomy_path") or []), *(product_type.get("taxonomy_path") or [])])
-    blocked_product_types = _unique([*(search_plan.get("blocked_product_types") or []), *(product_type.get("blocked_product_types") or [])])
-    allowed_aliases = _unique([*(search_plan.get("allowed_product_type_aliases") or []), *(product_type.get("allowed_product_type_aliases") or core_aliases)])
+    blocked_product_types = _unique(
+        [*(search_plan.get("blocked_product_types") or []), *(product_type.get("blocked_product_types") or [])]
+    )
+    allowed_aliases = _unique(
+        [
+            *(search_plan.get("allowed_product_type_aliases") or []),
+            *(product_type.get("allowed_product_type_aliases") or core_aliases),
+        ]
+    )
     hard_core_product_type = bool(core_product_type) and (
         not visual_taxonomy_inferred
         or bool(search_plan.get("must_match_product_type"))
@@ -353,9 +372,15 @@ def _normalize_search_plan(
         "blocked_product_types": blocked_product_types,
         "allowed_product_type_aliases": allowed_aliases,
         "attributes": search_plan.get("attributes") if isinstance(search_plan.get("attributes"), dict) else {},
-        "soft_attributes": search_plan.get("soft_attributes") if isinstance(search_plan.get("soft_attributes"), dict) else {},
-        "visual_soft_attributes": search_plan.get("visual_soft_attributes") if isinstance(search_plan.get("visual_soft_attributes"), dict) else {},
-        "attribute_sources": search_plan.get("attribute_sources") if isinstance(search_plan.get("attribute_sources"), dict) else {},
+        "soft_attributes": search_plan.get("soft_attributes")
+        if isinstance(search_plan.get("soft_attributes"), dict)
+        else {},
+        "visual_soft_attributes": search_plan.get("visual_soft_attributes")
+        if isinstance(search_plan.get("visual_soft_attributes"), dict)
+        else {},
+        "attribute_sources": search_plan.get("attribute_sources")
+        if isinstance(search_plan.get("attribute_sources"), dict)
+        else {},
         "hard_constraints": hard_constraints,
         "soft_constraints": soft_constraints,
         "negative_constraints": negative_constraints,
@@ -395,7 +420,13 @@ def _merge_search_plan_sources(*sources: dict[str, Any]) -> dict[str, Any]:
                 "ranking_hints",
             }:
                 result[key] = _unique([*(result.get(key) or []), *(value or [])])
-            elif key in {"attributes", "soft_attributes", "visual_attributes", "visual_soft_attributes", "attribute_sources"}:
+            elif key in {
+                "attributes",
+                "soft_attributes",
+                "visual_attributes",
+                "visual_soft_attributes",
+                "attribute_sources",
+            }:
                 current = result.get(key) if isinstance(result.get(key), dict) else {}
                 result[key] = {**current, **(value if isinstance(value, dict) else {})}
             else:
@@ -441,7 +472,6 @@ def _hard_constraint_labels(search_plan: dict[str, Any], category: str | None, s
         if text:
             labels.append(f"exclude:{text}")
     return labels
-
 
 
 def _source_map(search_plan: dict[str, Any]) -> dict[str, str]:

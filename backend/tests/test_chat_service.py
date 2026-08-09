@@ -3,7 +3,7 @@ from unittest import IsolatedAsyncioTestCase
 from uuid import UUID, uuid4
 
 from app.modules.chat.schemas import ChatStreamRequest
-from app.agent.services import chat_stream_service as chat_service
+from app.agent.services import chat_service
 
 
 def _decode_sse_events(chunks: list[str]) -> list[tuple[str, dict]]:
@@ -78,18 +78,25 @@ class ChatServiceStreamTest(IsolatedAsyncioTestCase):
 
         async def fake_fetch_products_by_ids_or_names(values: list[str]) -> list[dict]:
             return [
-                {"id": "p1", "name": "商品A", "price": 199, "brand": "品牌A", "category": "手机", "description": "拍照强"},
+                {
+                    "id": "p1",
+                    "name": "商品A",
+                    "price": 199,
+                    "brand": "品牌A",
+                    "category": "手机",
+                    "description": "拍照强",
+                },
                 {"id": "p2", "name": "商品B", "price": 249, "brand": None, "category": "手机", "description": "续航强"},
             ]
 
         async def fake_add_cart_item(*, base_url: str, user_id: str, request):
-            from app.modules.commerce.cart_schemas import CartResponse
+            from app.modules.commerce.cart.schemas import CartResponse
 
             self.added_cart_product_ids.append(request.product_id)
             return CartResponse(items=[], total_quantity=1, total_amount=199)
 
         async def fake_list_cart_items(*, base_url: str, user_id: str):
-            from app.modules.commerce.cart_schemas import CartItem, CartResponse
+            from app.modules.commerce.cart.schemas import CartItem, CartResponse
 
             return CartResponse(
                 items=[
@@ -106,14 +113,14 @@ class ChatServiceStreamTest(IsolatedAsyncioTestCase):
                         name="商品B",
                         price=249,
                         quantity=1,
-                    )
+                    ),
                 ],
                 total_quantity=2,
                 total_amount=448,
             )
 
         async def fake_update_cart_item(*, base_url: str, user_id: str, item_id: str, quantity: int):
-            from app.modules.commerce.cart_schemas import CartItem, CartResponse
+            from app.modules.commerce.cart.schemas import CartItem, CartResponse
 
             self.updated_cart_items.append((item_id, quantity))
             return CartResponse(
@@ -131,7 +138,7 @@ class ChatServiceStreamTest(IsolatedAsyncioTestCase):
             )
 
         async def fake_delete_cart_item(*, base_url: str, user_id: str, item_id: str):
-            from app.modules.commerce.cart_schemas import CartResponse
+            from app.modules.commerce.cart.schemas import CartResponse
 
             self.deleted_cart_item_ids.append(item_id)
             return CartResponse(items=[], total_quantity=0, total_amount=0)

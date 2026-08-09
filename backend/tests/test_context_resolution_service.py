@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from app.agent.services.context_resolution_service import (
+from app.agent.services.context.resolution import (
     build_context_items,
     refs_from_text,
     resolve_context_product_ids,
@@ -36,8 +36,12 @@ class ContextResolutionServiceTest(TestCase):
 
         self.assertEqual("p2", resolve_single_context_product_id(refs_from_text("把第二个加入购物车"), current_state))
         self.assertEqual("p2", resolve_single_context_product_id(refs_from_text("那个249的加入购物车"), current_state))
-        self.assertEqual("p3", resolve_single_context_product_id([{"type": "name", "value": "电脑背包"}], current_state))
-        self.assertEqual(["p1", "p3"], resolve_context_product_ids(refs_from_text("对比第一个和第三个"), current_state, limit=2))
+        self.assertEqual(
+            "p3", resolve_single_context_product_id([{"type": "name", "value": "电脑背包"}], current_state)
+        )
+        self.assertEqual(
+            ["p1", "p3"], resolve_context_product_ids(refs_from_text("对比第一个和第三个"), current_state, limit=2)
+        )
 
     def test_ambiguous_price_does_not_guess(self):
         current_state = {

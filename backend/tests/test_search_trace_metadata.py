@@ -39,6 +39,10 @@ class SearchTraceMetadataTest(TestCase):
         self.assertEqual({"dense_primary_recall": 2, "bm25_keyword_recall": 3}, safe["channel_counts"])
         self.assertEqual({"hits": 3}, safe["recall_channels"]["bm25_keyword_recall"])
         self.assertEqual({"official_faq": 2}, safe["score_breakdown"]["chunk_type_counts"])
-        self.assertEqual([{"product_id": "p1", "chunk_type": "official_faq", "score": 0.91}], safe["score_breakdown"]["hybrid"])
-        self.assertEqual([{"stage": "strict", "rag_hits": 0, "catalog_hits": 3, "candidate_count": 3}], safe["stage_attempts"])
+        self.assertEqual(
+            [{"product_id": "p1", "chunk_type": "official_faq", "score": 0.91}], safe["score_breakdown"]["hybrid"]
+        )
+        self.assertEqual(
+            [{"stage": "strict", "rag_hits": 0, "catalog_hits": 3, "candidate_count": 3}], safe["stage_attempts"]
+        )
         self.assertNotIn("unsafe", safe)

@@ -64,7 +64,9 @@ class GetWeatherTool(BaseTool[GetWeatherInput]):
 
     async def run(self, context: ToolContext, input_model: GetWeatherInput) -> ToolResult:
         city = input_model.city or context.client_context.get("location_city")
-        latitude = input_model.latitude if input_model.latitude is not None else context.client_context.get("location_lat")
+        latitude = (
+            input_model.latitude if input_model.latitude is not None else context.client_context.get("location_lat")
+        )
         longitude = (
             input_model.longitude if input_model.longitude is not None else context.client_context.get("location_lng")
         )
@@ -94,7 +96,9 @@ class GetExternalContextTool(BaseTool[ExternalContextInput]):
             )
         query = _build_context_query(input_model.query, context.client_context)
         if not query:
-            return ToolResult(data={"unavailable": True, "reason": "query_missing"}, summary="external_context_unavailable")
+            return ToolResult(
+                data={"unavailable": True, "reason": "query_missing"}, summary="external_context_unavailable"
+            )
         try:
             result = await self._search(query=query)
         except Exception as exc:
@@ -102,7 +106,9 @@ class GetExternalContextTool(BaseTool[ExternalContextInput]):
         return ToolResult(data=result, summary=result.get("summary") or "external_context_loaded")
 
 
-async def _fetch_open_meteo_weather(*, city: str | None, latitude: float | None, longitude: float | None) -> dict[str, Any]:
+async def _fetch_open_meteo_weather(
+    *, city: str | None, latitude: float | None, longitude: float | None
+) -> dict[str, Any]:
     if latitude is None or longitude is None:
         return {"unavailable": True, "city": city, "reason": "coordinates_missing"}
     url = "https://api.open-meteo.com/v1/forecast"

@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.agent.services.recommendation_domain_service import (
+from app.agent.services.recommendation.domain import (
     DOMAIN_GENERAL,
     filter_terms_for_domain,
     infer_recommendation_domain,

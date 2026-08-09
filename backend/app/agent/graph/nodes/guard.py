@@ -5,9 +5,9 @@ from typing import Any
 from app.agent.graph.nodes.base import BaseNode
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext, ToolRequest
 from app.agent.schemas.intent import CartActionType, CompareType
-from app.agent.services.context_resolution_service import refs_from_text
-from app.agent.services.response_service import resolve_cart_add_product, resolve_compare_products
-from app.agent.services.recommendation_domain_service import current_domain_from_analysis
+from app.agent.services.context.resolution import refs_from_text
+from app.agent.services.response.service import resolve_cart_add_product, resolve_compare_products
+from app.agent.services.recommendation.domain import current_domain_from_analysis
 from app.agent.graph.nodes.guard_helpers import (
     cart_action_event_value as _cart_action_event_value,
     direct_cart_item_id as _direct_cart_item_id,
@@ -31,7 +31,9 @@ class GuardNode(BaseNode):
         state.tool_requests = []
         state.guard_block_reason = None
         analysis = state.analysis
-        current_domain = current_domain_from_analysis(analysis, state.search_rewrite or analysis.get("search_rewrite") or {})
+        current_domain = current_domain_from_analysis(
+            analysis, state.search_rewrite or analysis.get("search_rewrite") or {}
+        )
         feature_filter = analysis.get("feature_filter") or {}
         discarded_features = analysis.get("feature_filter_discarded") or []
 
@@ -128,8 +130,10 @@ class GuardNode(BaseNode):
             return
 
         if cart_action in {CartActionType.REMOVE, CartActionType.UPDATE_QUANTITY}:
-            refs = (slots.cart_item_refs if slots else []) or (slots.cart_refs if slots else []) or refs_from_text(
-                state.request.message
+            refs = (
+                (slots.cart_item_refs if slots else [])
+                or (slots.cart_refs if slots else [])
+                or refs_from_text(state.request.message)
             )
             item_id = _direct_cart_item_id(refs)
             if item_id:
@@ -181,7 +185,9 @@ class GuardNode(BaseNode):
             return
 
         compare_refs = (slots.compare_refs if slots else []) or analysis.get("compare_refs") or []
-        product_refs = (slots.product_refs if slots else []) or resolve_compare_products(compare_refs, state.current_state)
+        product_refs = (slots.product_refs if slots else []) or resolve_compare_products(
+            compare_refs, state.current_state
+        )
         if len(product_refs) < 2 and compare_type == CompareType.SELECTED_ITEMS:
             state.guard_block_reason = "compare_refs_unresolved"
             return
@@ -215,7 +221,9 @@ class GuardNode(BaseNode):
         analysis: dict[str, Any],
         prebuilt_tool_requests: list[ToolRequest],
     ) -> bool:
-        search_request = next((request for request in prebuilt_tool_requests if request.name == "search_products"), None)
+        search_request = next(
+            (request for request in prebuilt_tool_requests if request.name == "search_products"), None
+        )
         if search_request is None:
             return False
         if "search_products" not in set(state.allowed_tools or []):
@@ -235,7 +243,9 @@ class GuardNode(BaseNode):
             image_intent = None
         args["image_intent"] = image_intent
         args = _split_search_attributes(args, image_intent=image_intent)
-        query = str(args.get("query") or args.get("search_query") or analysis.get("query") or state.request.message).strip()
+        query = str(
+            args.get("query") or args.get("search_query") or analysis.get("query") or state.request.message
+        ).strip()
         if not query:
             state.guard_block_reason = "empty_search_query"
             return True

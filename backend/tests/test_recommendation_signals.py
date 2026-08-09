@@ -1,16 +1,16 @@
 from unittest import IsolatedAsyncioTestCase, TestCase
 
-from app.agent.services.constraint_scope_service import scope_previous_state_for_message
-from app.agent.services.context_signal_service import (
+from app.agent.services.context.scope import scope_previous_state_for_message
+from app.agent.services.context.signals import (
     build_context_recommendation_signals,
     build_enhanced_search_query,
 )
-from app.agent.services.memory_apply_service import (
+from app.agent.services.context.memory import (
     apply_preferences_to_analysis,
     build_memory_recommendation_signals,
     extract_preference_candidates,
 )
-from app.agent.services.unified_planning_service import deterministic_unified_planning
+from app.agent.services.planning.service import deterministic_unified_planning
 
 
 class ConstraintScopeTest(TestCase):
@@ -53,7 +53,14 @@ class MemoryRecommendationSignalsTest(TestCase):
         self.assertIn("beauty_skincare", values["exclude_term:酒精"]["domain_tags"])
 
     def test_long_term_memory_becomes_soft_signal_without_overriding_current_constraints(self):
-        analysis = {"query": "推荐洗面奶", "category": "洗面奶", "min_price": None, "max_price": 300, "excluded_terms": [], "preferences": []}
+        analysis = {
+            "query": "推荐洗面奶",
+            "category": "洗面奶",
+            "min_price": None,
+            "max_price": 300,
+            "excluded_terms": [],
+            "preferences": [],
+        }
         preferences = extract_preference_candidates("记住我不喜欢酒精，我是油皮，预算2000-4000，推荐洗面奶")
         memories = [{"content": "用户上次觉得 A 太贵"}]
 

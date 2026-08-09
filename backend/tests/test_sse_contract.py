@@ -4,7 +4,7 @@ from unittest import IsolatedAsyncioTestCase, TestCase
 from uuid import UUID, uuid4
 
 from app.modules.chat.schemas import ChatStreamRequest
-from app.agent.services import chat_stream_service as chat_service
+from app.agent.services import chat_service
 from app.modules.chat.sse_event_builder import sse_event
 
 

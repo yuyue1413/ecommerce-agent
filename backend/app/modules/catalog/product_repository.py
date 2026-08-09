@@ -486,7 +486,10 @@ def _top_counts(values: Any) -> list[dict[str, Any]]:
         text = str(value or "").strip()
         if text:
             counts[text] = counts.get(text, 0) + 1
-    return [{"value": value, "count": count} for value, count in sorted(counts.items(), key=lambda item: item[1], reverse=True)[:8]]
+    return [
+        {"value": value, "count": count}
+        for value, count in sorted(counts.items(), key=lambda item: item[1], reverse=True)[:8]
+    ]
 
 
 def _price_buckets(prices: list[float]) -> list[dict[str, Any]]:

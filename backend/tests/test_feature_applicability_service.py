@@ -1,7 +1,7 @@
 from unittest import IsolatedAsyncioTestCase, TestCase
 
-from app.agent.services.feature_applicability_service import clean_feature_applicability
-from app.agent.services.memory_apply_service import extract_preference_candidates, build_memory_recommendation_signals
+from app.agent.services.recommendation.feature_applicability import clean_feature_applicability
+from app.agent.services.context.memory import build_memory_recommendation_signals, extract_preference_candidates
 
 
 class FeatureApplicabilityExtractionTest(TestCase):
@@ -75,7 +75,10 @@ class MemorySignalIsolationTest(TestCase):
         analysis = {"query": "推荐几款手机", "category": "手机", "preferences": [], "excluded_terms": []}
         preferences = [
             {"key": "skin_type", "value": {"type": "skin_type", "value": "油皮", "domain_tags": ["beauty_skincare"]}},
-            {"key": "budget_range", "value": {"type": "budget_range", "min_price": 2000, "max_price": 4000, "domain_tags": ["electronics"]}},
+            {
+                "key": "budget_range",
+                "value": {"type": "budget_range", "min_price": 2000, "max_price": 4000, "domain_tags": ["electronics"]},
+            },
         ]
 
         signals = build_memory_recommendation_signals(analysis, preferences, memories=[])

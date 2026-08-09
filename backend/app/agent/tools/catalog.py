@@ -5,8 +5,8 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from app.agent.tools.base import BaseTool, ToolContext, ToolResult
-from app.modules.commerce.cart_schemas import AddCartItemRequest
-from app.agent.services.response_service import build_compare_table, resolve_compare_products
+from app.modules.commerce.cart.schemas import AddCartItemRequest
+from app.agent.services.response.service import build_compare_table, resolve_compare_products
 
 
 class SearchProductsInput(BaseModel):
@@ -190,7 +190,9 @@ class CompareProductsTool(BaseTool[CompareProductsInput]):
         self._fetch_products = fetch_products_func
 
     async def run(self, context: ToolContext, input_model: CompareProductsInput) -> ToolResult:
-        product_refs = input_model.product_refs or resolve_compare_products(input_model.compare_refs, context.current_state)
+        product_refs = input_model.product_refs or resolve_compare_products(
+            input_model.compare_refs, context.current_state
+        )
         products = await self._fetch_products(product_refs)
         if len(products) < 2:
             return ToolResult(
@@ -213,7 +215,7 @@ class GetCartTool(BaseTool[EmptyCartInput]):
 
     def __init__(self, *, list_cart_items_func=None) -> None:
         if list_cart_items_func is None:
-            from app.modules.commerce.cart_service import list_cart_items as list_cart_items_func
+            from app.modules.commerce.cart.service import list_cart_items as list_cart_items_func
         self._list_cart_items = list_cart_items_func
 
     async def run(self, context: ToolContext, input_model: EmptyCartInput) -> ToolResult:
@@ -228,7 +230,7 @@ class AddToCartTool(BaseTool[AddToCartInput]):
 
     def __init__(self, *, add_cart_item_func=None) -> None:
         if add_cart_item_func is None:
-            from app.modules.commerce.cart_service import add_cart_item as add_cart_item_func
+            from app.modules.commerce.cart.service import add_cart_item as add_cart_item_func
         self._add_cart_item = add_cart_item_func
 
     async def run(self, context: ToolContext, input_model: AddToCartInput) -> ToolResult:
@@ -251,7 +253,7 @@ class UpdateCartItemTool(BaseTool[UpdateCartItemInput]):
 
     def __init__(self, *, update_cart_item_func=None) -> None:
         if update_cart_item_func is None:
-            from app.modules.commerce.cart_service import update_cart_item as update_cart_item_func
+            from app.modules.commerce.cart.service import update_cart_item as update_cart_item_func
         self._update_cart_item = update_cart_item_func
 
     async def run(self, context: ToolContext, input_model: UpdateCartItemInput) -> ToolResult:
@@ -271,7 +273,7 @@ class DeleteCartItemTool(BaseTool[DeleteCartItemInput]):
 
     def __init__(self, *, delete_cart_item_func=None) -> None:
         if delete_cart_item_func is None:
-            from app.modules.commerce.cart_service import delete_cart_item as delete_cart_item_func
+            from app.modules.commerce.cart.service import delete_cart_item as delete_cart_item_func
         self._delete_cart_item = delete_cart_item_func
 
     async def run(self, context: ToolContext, input_model: DeleteCartItemInput) -> ToolResult:

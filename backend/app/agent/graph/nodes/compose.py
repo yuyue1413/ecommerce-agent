@@ -5,7 +5,7 @@ from typing import Any
 from app.agent.graph.nodes.base import BaseNode, last_tool_result
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
 from app.agent.services.clarification_service import build_choice_clarification
-from app.agent.services.compose_helpers import (
+from app.agent.services.response.compose_helpers import (
     attempted_relaxation_text as _attempted_relaxation_text,
     cards_from_ranked_products as _cards_from_ranked_products,
     cart_action_value as _cart_action_value,
@@ -27,14 +27,17 @@ from app.agent.services.compose_helpers import (
     same_product_no_result_text as _same_product_no_result_text,
     static_response_for_decision as _static_response_for_decision,
 )
-from app.agent.services.context_signal_service import summarize_recommendation_signals
+from app.agent.services.context.signals import summarize_recommendation_signals
 from app.agent.services.hot_query_cache import get_cached_compose_text, store_compose_text
-from app.agent.services.profile_conflict_service import active_profile_constraints, text_has_profile_contradiction
+from app.agent.services.context.profile_conflict import active_profile_constraints, text_has_profile_contradiction
 from app.agent.services.llm_service import get_llm_client
-from app.agent.services.response_style_service import build_adjusted_inventory_context
-from app.agent.services.response_service import build_llm_messages, build_product_cards
-from app.agent.services.context_resolution_service import build_context_items
-from app.agent.services.skill_loader import CUSTOMER_SERVICE_STYLE_SKILL_PROMPT, PRODUCT_RECOMMENDATION_FACT_GUARD_PROMPT
+from app.agent.services.response.style import build_adjusted_inventory_context
+from app.agent.services.response.service import build_llm_messages, build_product_cards
+from app.agent.services.context.resolution import build_context_items
+from app.agent.services.skill_loader import (
+    CUSTOMER_SERVICE_STYLE_SKILL_PROMPT,
+    PRODUCT_RECOMMENDATION_FACT_GUARD_PROMPT,
+)
 
 
 class ComposeNode(BaseNode):
@@ -142,13 +145,17 @@ class ComposeNode(BaseNode):
             return
         if state.guard_block_reason == "cart_action_unsupported":
             action = _cart_action_value(state)
-            state.assistant_text = "这个购物车操作当前还没有对应的业务接口，我不会假装已经完成。你可以先查看、加购、删除或修改数量。"
+            state.assistant_text = (
+                "这个购物车操作当前还没有对应的业务接口，我不会假装已经完成。你可以先查看、加购、删除或修改数量。"
+            )
             state.assistant_structured_data = {"cart_update": {"action": action, "status": "unsupported"}}
             yield AgentOutputEvent("message", {"content": state.assistant_text, "mode": "delta"})
             return
         if state.guard_block_reason == "login_required":
             state.assistant_text = "加购需要先登录。你仍然可以继续以游客身份聊天，登录后再把商品加入购物车。"
-            state.assistant_structured_data = {"cart_update": {"action": _cart_action_value(state), "status": "login_required"}}
+            state.assistant_structured_data = {
+                "cart_update": {"action": _cart_action_value(state), "status": "login_required"}
+            }
             yield AgentOutputEvent("message", {"content": state.assistant_text, "mode": "delta"})
             return
 
@@ -226,7 +233,11 @@ class ComposeNode(BaseNode):
                 yield event
             return
 
-        if state.analysis.get("intent") == "clarify" and not state.clarification_completed and state.clarification_rounds < 1:
+        if (
+            state.analysis.get("intent") == "clarify"
+            and not state.clarification_completed
+            and state.clarification_rounds < 1
+        ):
             clarification_model = build_choice_clarification(
                 message=state.request.message,
                 analysis=state.analysis,
@@ -264,7 +275,9 @@ class ComposeNode(BaseNode):
             state.current_state["last_product_cards"] = []
             state.context_items = []
             state.current_state["context_items"] = []
-            state.assistant_text = "暂时没有找到和你需求明确匹配的商品。我不会编造商品信息，可以换个预算、品类或偏好再试。"
+            state.assistant_text = (
+                "暂时没有找到和你需求明确匹配的商品。我不会编造商品信息，可以换个预算、品类或偏好再试。"
+            )
             state.assistant_structured_data = {
                 "product_cards": [],
                 "recommendation_signals": state.analysis.get("recommendation_signals") or {},
@@ -308,7 +321,12 @@ class ComposeNode(BaseNode):
         )
         messages.append({"role": "system", "content": CUSTOMER_SERVICE_STYLE_SKILL_PROMPT})
         messages.append({"role": "system", "content": PRODUCT_RECOMMENDATION_FACT_GUARD_PROMPT})
-        messages.append({"role": "system", "content": _recommendation_block_format_prompt(product_cards, display_limit=display_limit)})
+        messages.append(
+            {
+                "role": "system",
+                "content": _recommendation_block_format_prompt(product_cards, display_limit=display_limit),
+            }
+        )
         if profile.get("profile_terms"):
             messages.append(
                 {
@@ -455,7 +473,11 @@ def _specific_no_result_text(state: AgentGraphState, *, category: str) -> str:
     if not subject:
         subject = query or category
     text = f"我按“{subject}”检索了商品库，但当前没有找到同时满足这些条件的商品。"
-    degradation = metadata.get("search_degradation") if isinstance(metadata, dict) and isinstance(metadata.get("search_degradation"), dict) else {}
+    degradation = (
+        metadata.get("search_degradation")
+        if isinstance(metadata, dict) and isinstance(metadata.get("search_degradation"), dict)
+        else {}
+    )
     soft_terms = _clean_terms(degradation.get("dropped_soft_terms") or constraints.get("soft_constraints") or [])
     suggestions: list[str] = []
     if soft_terms:
@@ -495,7 +517,11 @@ def _should_use_llm_compose(
         return True
     if profile.get("profile_terms"):
         return True
-    degradation = search_degradation.get("search_degradation") if isinstance(search_degradation.get("search_degradation"), dict) else search_degradation
+    degradation = (
+        search_degradation.get("search_degradation")
+        if isinstance(search_degradation.get("search_degradation"), dict)
+        else search_degradation
+    )
     if isinstance(degradation, dict) and (
         degradation.get("fallback_used")
         or degradation.get("relaxed_constraints")

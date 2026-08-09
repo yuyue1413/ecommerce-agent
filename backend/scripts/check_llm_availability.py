@@ -25,7 +25,7 @@ except Exception:
 
 
 from app.agent.services.llm_service import LLMUnavailableError, get_llm_client  # noqa: E402
-from app.agent.services.unified_planning_service import plan_message_with_unified_llm  # noqa: E402
+from app.agent.services.planning.service import plan_message_with_unified_llm  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 
 
@@ -112,14 +112,18 @@ async def _check_unified_planning(message: str) -> bool:
     print(json.dumps(payload, ensure_ascii=False, indent=2))
 
     if str(result.source).endswith("fallback"):
-        print("[WARN] Unified planning used deterministic fallback. Check the LLM warning logs above for the failure reason.")
+        print(
+            "[WARN] Unified planning used deterministic fallback. Check the LLM warning logs above for the failure reason."
+        )
         return False
     print("[OK] Unified planning source indicates LLM/hot-cache path instead of fallback.")
     return True
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description="Check whether the configured LLM and UnifiedPlanningNode LLM path are available.")
+    parser = argparse.ArgumentParser(
+        description="Check whether the configured LLM and UnifiedPlanningNode LLM path are available."
+    )
     parser.add_argument(
         "--message",
         default="帮我推荐一件适合通勤的衬衫",

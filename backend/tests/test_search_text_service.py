@@ -1,9 +1,9 @@
 from unittest import TestCase
 
-from app.agent.services.environment_context_service import should_use_environment_context
-from app.agent.services.response_service import build_llm_messages
+from app.agent.services.context.environment import should_use_environment_context
+from app.agent.services.response.service import build_llm_messages
 from app.agent.services.search_text_service import boost_is_related, clean_need_text, is_useful_need_term
-from app.agent.services.unified_planning_prompt import unified_planning_messages
+from app.agent.services.planning.prompt import unified_planning_messages
 from app.agent.services.skill_loader import (
     CUSTOMER_SERVICE_STYLE_SKILL_PROMPT,
     PRODUCT_RECOMMENDATION_FACT_GUARD_PROMPT,

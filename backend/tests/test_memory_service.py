@@ -1,7 +1,7 @@
 from unittest import TestCase
 from uuid import uuid4
 
-from app.agent.services import memory_apply_service as memory_service
+from app.agent.services.context import memory as memory_service
 
 
 class MemoryServiceTest(TestCase):
@@ -19,7 +19,11 @@ class MemoryServiceTest(TestCase):
         user_a = uuid4()
         user_b = uuid4()
         preferences_by_user = {
-            user_a: [memory_service.PreferenceCandidate(key="exclude_term:酒精", value={"type": "exclude_term", "term": "酒精"})],
+            user_a: [
+                memory_service.PreferenceCandidate(
+                    key="exclude_term:酒精", value={"type": "exclude_term", "term": "酒精"}
+                )
+            ],
             user_b: [memory_service.PreferenceCandidate(key="skin_type", value={"type": "skin_type", "value": "油皮"})],
         }
 

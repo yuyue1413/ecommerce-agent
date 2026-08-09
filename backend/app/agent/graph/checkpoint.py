@@ -20,7 +20,9 @@ async def build_langgraph_checkpointer() -> Any:
         from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
         from psycopg_pool import AsyncConnectionPool
     except Exception as exc:  # pragma: no cover - depends on optional runtime import.
-        raise RuntimeError("Postgres checkpoint backend requires langgraph-checkpoint-postgres and psycopg_pool") from exc
+        raise RuntimeError(
+            "Postgres checkpoint backend requires langgraph-checkpoint-postgres and psycopg_pool"
+        ) from exc
 
     global _postgres_pool
     if _postgres_pool is None:

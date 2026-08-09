@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest import IsolatedAsyncioTestCase, TestCase
 
 from app.agent.schemas.intent import CartActionType, RouteIntent
-from app.agent.services.unified_planning_service import deterministic_unified_planning, plan_message_with_unified_llm
+from app.agent.services.planning.service import deterministic_unified_planning, plan_message_with_unified_llm
 
 
 BENCHMARK_PATH = Path(__file__).parent / "benchmarks" / "intent_cases.jsonl"

@@ -201,7 +201,9 @@ async def _check_multimodal(text: str, image_url: str | None) -> bool:
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description="Check whether the configured Embedding service used by RAG is available.")
+    parser = argparse.ArgumentParser(
+        description="Check whether the configured Embedding service used by RAG is available."
+    )
     parser.add_argument(
         "--text",
         default="通勤抗皱衬衫",

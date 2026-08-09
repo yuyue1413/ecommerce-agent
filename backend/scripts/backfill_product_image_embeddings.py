@@ -21,8 +21,12 @@ from app.modules.search.rag_repository_helpers import _vector_cast, _vector_lite
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Backfill product_images embeddings in cloud PostgreSQL.")
     parser.add_argument("--limit", type=int, default=50, help="Maximum images to backfill in this run.")
-    parser.add_argument("--dry-run", action="store_true", help="Only report candidate rows; do not call embedding provider or write DB.")
-    parser.add_argument("--rebuild-index", action="store_true", help="Create the product_images embedding HNSW index after updates.")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Only report candidate rows; do not call embedding provider or write DB."
+    )
+    parser.add_argument(
+        "--rebuild-index", action="store_true", help="Create the product_images embedding HNSW index after updates."
+    )
     args = parser.parse_args()
 
     settings = get_settings()

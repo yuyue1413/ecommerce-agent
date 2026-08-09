@@ -4,7 +4,7 @@ from uuid import uuid4
 from app.agent.graph.nodes.search_request_builder import build_search_request
 from app.agent.graph.state import AgentGraphState
 from app.agent.schemas.intent import IntentType, RouterDecision, RouterSlots
-from app.agent.services.visual_taxonomy_service import infer_visual_category
+from app.agent.services.multimodal.visual_taxonomy import infer_visual_category
 from app.modules.chat.schemas import ChatStreamRequest
 
 

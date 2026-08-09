@@ -1,8 +1,8 @@
 from unittest import IsolatedAsyncioTestCase, TestCase
 
 from app.agent.services.clarification_service import build_choice_clarification
-from app.agent.services.memory_apply_service import extract_preference_candidates
-from app.agent.services.unified_planning_service import plan_message_with_unified_llm
+from app.agent.services.context.memory import extract_preference_candidates
+from app.agent.services.planning.service import plan_message_with_unified_llm
 
 
 class UnifiedPlanningAnalysisTest(IsolatedAsyncioTestCase):

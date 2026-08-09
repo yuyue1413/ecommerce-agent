@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from app.agent.services.response_style_service import (
+from app.agent.services.response.style import (
     build_adjusted_inventory_context,
     build_adjusted_inventory_fallback,
 )

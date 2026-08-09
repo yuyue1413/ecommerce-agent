@@ -40,7 +40,9 @@ async def get_user_chat_session(*, user_id: str, session_id: str) -> ChatHistory
     session_uuid = UUID(session_id)
     session = await fetch_chat_session_for_user(session_id=session_uuid, user_id=user_uuid)
     if session is None:
-        raise HTTPException(status_code=404, detail={"code": "CHAT_SESSION_NOT_FOUND", "message": "Chat session not found"})
+        raise HTTPException(
+            status_code=404, detail={"code": "CHAT_SESSION_NOT_FOUND", "message": "Chat session not found"}
+        )
     messages = await fetch_chat_messages_for_session(session_id=session_uuid)
     return build_chat_history_detail(session=session, messages=messages)
 
@@ -48,7 +50,9 @@ async def get_user_chat_session(*, user_id: str, session_id: str) -> ChatHistory
 async def delete_user_chat_session(*, user_id: str, session_id: str) -> None:
     deleted = await delete_chat_session_for_user(session_id=UUID(session_id), user_id=UUID(user_id))
     if not deleted:
-        raise HTTPException(status_code=404, detail={"code": "CHAT_SESSION_NOT_FOUND", "message": "Chat session not found"})
+        raise HTTPException(
+            status_code=404, detail={"code": "CHAT_SESSION_NOT_FOUND", "message": "Chat session not found"}
+        )
     try:
         await delete_agent_memories_for_session(user_id=UUID(user_id), session_id=UUID(session_id))
         await delete_checkpoints_for_thread(session_id)
@@ -60,7 +64,10 @@ def build_chat_history_detail(*, session: dict[str, Any], messages: list[dict[st
     items = build_chat_history_items(messages)
     title = str(session.get("title") or "").strip()
     if not title:
-        title = next((item.content for item in items if item.type == "message" and item.role == "user" and item.content), "新对话")
+        title = next(
+            (item.content for item in items if item.type == "message" and item.role == "user" and item.content),
+            "新对话",
+        )
     return ChatHistorySessionDetail(
         session_id=str(session["id"]),
         title=title[:48],

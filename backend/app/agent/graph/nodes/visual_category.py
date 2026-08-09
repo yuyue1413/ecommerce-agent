@@ -5,7 +5,7 @@ from time import perf_counter
 
 from app.agent.graph.nodes.base import BaseNode
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
-from app.agent.services.visual_taxonomy_service import (
+from app.agent.services.multimodal.visual_taxonomy import (
     apply_visual_category_to_payload,
     build_same_product_visual_query,
     infer_visual_category,

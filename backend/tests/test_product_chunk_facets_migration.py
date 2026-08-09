@@ -5,9 +5,7 @@ from unittest import TestCase
 class ProductChunkFacetsMigrationTest(TestCase):
     def test_migration_adds_retrieval_facet_columns_and_uses_cte_backfill(self):
         root = Path(__file__).resolve().parents[2]
-        sql = (root / "database" / "migrations" / "014_product_chunk_retrieval_facets.sql").read_text(
-            encoding="utf-8"
-        )
+        sql = (root / "database" / "migrations" / "014_product_chunk_retrieval_facets.sql").read_text(encoding="utf-8")
 
         for column in [
             "brand",

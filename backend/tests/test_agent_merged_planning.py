@@ -1,7 +1,7 @@
 from unittest import IsolatedAsyncioTestCase
 
 from app.agent.schemas.intent import RouteIntent
-from app.agent.services.unified_planning_service import plan_message_with_unified_llm
+from app.agent.services.planning.service import plan_message_with_unified_llm
 
 
 class UnifiedPlanningCompatibilityTest(IsolatedAsyncioTestCase):

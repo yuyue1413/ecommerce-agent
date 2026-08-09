@@ -38,7 +38,9 @@ class ClarificationGroupsTest(TestCase):
             allow_custom=True,
         )
 
-        body = json.loads(next(line.removeprefix("data:").strip() for line in chunk.splitlines() if line.startswith("data:")))
+        body = json.loads(
+            next(line.removeprefix("data:").strip() for line in chunk.splitlines() if line.startswith("data:"))
+        )
         data = body["data"]
 
         self.assertEqual("clarification", body["type"])

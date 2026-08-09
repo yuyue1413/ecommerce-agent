@@ -6,8 +6,8 @@ from app.agent.graph.nodes.base import BaseNode
 from app.agent.graph.state import AgentGraphState, AgentOutputEvent, GraphContext
 from app.agent.schemas.intent import RouteIntent
 from app.agent.services.clarification_service import extract_clarification_filters
-from app.agent.services.recommendation_domain_service import current_domain_from_analysis
-from app.agent.services.visual_taxonomy_service import (
+from app.agent.services.recommendation.domain import current_domain_from_analysis
+from app.agent.services.multimodal.visual_taxonomy import (
     apply_visual_category_to_payload,
     build_same_product_visual_query,
     infer_visual_category,
@@ -99,7 +99,9 @@ def _constraints_from_unified_plan(
     state: AgentGraphState,
     clarification_filter: dict[str, Any] | None,
 ) -> dict[str, Any] | None:
-    execution_plan = state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+    execution_plan = (
+        state.analysis.get("execution_plan") if isinstance(state.analysis.get("execution_plan"), dict) else {}
+    )
     if execution_plan.get("next_route") != "shopping_text":
         return None
     planning = state.current_state.get("unified_planning") if isinstance(state.current_state, dict) else {}
@@ -123,7 +125,9 @@ def _constraints_from_unified_plan(
         "recall_terms": _unique(search_plan.get("recall_terms") or []),
         "retrieval_focus": _unique(search_plan.get("retrieval_focus") or []),
         "question_type": _blank_to_none(search_plan.get("question_type")) or "recommendation",
-        "attributes": dict(search_plan.get("attributes") or {}) if isinstance(search_plan.get("attributes"), dict) else {},
+        "attributes": dict(search_plan.get("attributes") or {})
+        if isinstance(search_plan.get("attributes"), dict)
+        else {},
         "hard_constraints": _unique(search_plan.get("hard_constraints") or []),
         "soft_constraints": _unique(search_plan.get("soft_constraints") or []),
         "image_refs": _unique(state.analysis.get("image_refs") or []),
@@ -238,7 +242,9 @@ def merge_effective_constraints(
     constraints["attributes"] = {key: value for key, value in attributes.items() if value not in (None, "")}
 
     if constraints.get("image_intent") == "same_product" and constraints.get("visual_terms"):
-        inferred = infer_visual_category(constraints.get("visual_terms") or [], constraints.get("visual_attributes") or {})
+        inferred = infer_visual_category(
+            constraints.get("visual_terms") or [], constraints.get("visual_attributes") or {}
+        )
         if inferred:
             constraints = apply_visual_category_to_payload(constraints, inferred)
             subcategory = constraints.get("subcategory")
@@ -273,10 +279,10 @@ def _apply_default_budget_from_memory(
     analysis: dict[str, Any],
     current_domain: str,
 ) -> None:
-    memory_constraints = (
-        ((analysis.get("recommendation_signals") or {}).get("memory") or {}).get("constraints") or {}
-    )
-    memory_domain = str(((analysis.get("recommendation_signals") or {}).get("memory") or {}).get("domain") or "").strip()
+    memory_constraints = ((analysis.get("recommendation_signals") or {}).get("memory") or {}).get("constraints") or {}
+    memory_domain = str(
+        ((analysis.get("recommendation_signals") or {}).get("memory") or {}).get("domain") or ""
+    ).strip()
     if not current_domain or current_domain == "general":
         return
     budgets = memory_constraints.get("budgets")

@@ -65,4 +65,3 @@ class V11AgentToolsTest(IsolatedAsyncioTestCase):
         )
 
         self.assertEqual({"last_product_cards": [{"product_id": "p1"}]}, result.data)
-

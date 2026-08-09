@@ -7,14 +7,15 @@ from app.core.config import get_settings
 from app.core.database import get_database_pool
 from app.core.errors import DatabaseUnavailableError
 from app.modules.catalog.product_repository import category_filter_values
-from app.modules.search.rag_chunk_repository import (
+from app.modules.search.repositories.chunks import (
     fetch_product_chunks_for_embedding,
     fetch_products_for_chunking,
     get_product_chunk_embedding_type,
     replace_product_chunks,
     update_product_chunk_embeddings,
 )
-from app.modules.search.rag_repository_helpers import *  # noqa: F403
+from app.modules.search.repositories.helpers import *  # noqa: F403
+
 
 async def search_product_chunks(
     *,
@@ -517,7 +518,9 @@ async def search_catalog_products(
         conditions.append(f"COALESCE(p.sub_category, '') = ${len(params)}")
     category_terms = category_filter_values(category) if category else []
     subcategory_terms = [str(subcategory).strip()] if subcategory else []
-    query_terms = _unique_texts([*_query_terms(query), *(query_expansion_terms or []), *category_terms, *subcategory_terms])
+    query_terms = _unique_texts(
+        [*_query_terms(query), *(query_expansion_terms or []), *category_terms, *subcategory_terms]
+    )
     if require_text_match and query_terms:
         params.append(_term_patterns(query_terms))
         conditions.append(
