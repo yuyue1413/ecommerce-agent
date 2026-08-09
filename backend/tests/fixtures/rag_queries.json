@@ -1,0 +1,64 @@
+[
+  {
+    "query": "适合油皮的洗面奶",
+    "filters": {
+      "category": "美妆护肤"
+    }
+  },
+  {
+    "query": "200 元以下耳机",
+    "filters": {
+      "category": "数码电子",
+      "max_price": 200
+    }
+  },
+  {
+    "query": "适合熬夜后修护的精华",
+    "filters": {
+      "category": "美妆护肤"
+    }
+  },
+  {
+    "query": "适合运动穿的透气鞋服",
+    "filters": {
+      "category": "服饰运动"
+    }
+  },
+  {
+    "query": "办公室使用的降噪耳机",
+    "filters": {
+      "category": "数码电子"
+    }
+  },
+  {
+    "query": "适合送礼的零食礼盒",
+    "filters": {
+      "category": "食品生活"
+    }
+  },
+  {
+    "query": "预算 500 元以内的护肤品",
+    "filters": {
+      "category": "美妆护肤",
+      "max_price": 500
+    }
+  },
+  {
+    "query": "适合家庭清洁的生活用品",
+    "filters": {
+      "category": "食品生活"
+    }
+  },
+  {
+    "query": "轻便适合通勤的数码产品",
+    "filters": {
+      "category": "数码电子"
+    }
+  },
+  {
+    "query": "舒适保暖的冬季穿搭",
+    "filters": {
+      "category": "服饰运动"
+    }
+  }
+]

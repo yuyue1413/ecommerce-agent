@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+set -e
+
+DIRNAME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+GRADLE_VERSION=8.13
+GRADLE_DIST_DIR="${HOME}/.gradle/wrapper/dists/gradle-${GRADLE_VERSION}-bin"
+GRADLE_HOME="${GRADLE_DIST_DIR}/gradle-${GRADLE_VERSION}"
+GRADLE_BIN="${GRADLE_HOME}/bin/gradle"
+
+if [ ! -x "$GRADLE_BIN" ]; then
+  echo "Gradle ${GRADLE_VERSION} was not found locally. Downloading from services.gradle.org..."
+  mkdir -p "$GRADLE_DIST_DIR"
+  if command -v curl >/dev/null 2>&1; then
+    curl -L "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o "${GRADLE_DIST_DIR}/gradle-${GRADLE_VERSION}-bin.zip"
+  else
+    wget "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -O "${GRADLE_DIST_DIR}/gradle-${GRADLE_VERSION}-bin.zip"
+  fi
+  unzip -o "${GRADLE_DIST_DIR}/gradle-${GRADLE_VERSION}-bin.zip" -d "$GRADLE_DIST_DIR"
+fi
+
+exec "$GRADLE_BIN" "$@"

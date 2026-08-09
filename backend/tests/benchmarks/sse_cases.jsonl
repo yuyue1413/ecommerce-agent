@@ -1,0 +1,10 @@
+{"name":"start","event":"start","payload":{"message_id":"m_test","session_id":"00000000-0000-0000-0000-000000000001"}}
+{"name":"status","event":"status","payload":{"stage":"intent_routing","text":"正在理解你的需求..."}}
+{"name":"message_delta","event":"message","payload":{"content":"你好","mode":"delta"}}
+{"name":"cards","event":"cards","payload":{"items":[]}}
+{"name":"clarification","event":"clarification","payload":{"question":"预算大概是多少？","options":["100以内","100-300"]}}
+{"name":"compare_table","event":"compare_table","payload":{"columns":["维度","商品A"],"rows":[["价格","99"]],"conclusion":"按预算选商品A。"}}
+{"name":"cart_update","event":"cart_update","payload":{"action":"add","message":"已加入购物车","cart":{"items":[],"total_quantity":1,"total_amount":99}}}
+{"name":"trace_ref","event":"trace_ref","payload":{"trace_id":"tr_test"}}
+{"name":"done","event":"done","payload":{}}
+{"name":"error","event":"error","payload":{"code":"LLM_TIMEOUT","message":"服务暂时繁忙，请稍后再试"}}

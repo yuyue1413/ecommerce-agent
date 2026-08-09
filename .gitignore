@@ -1,0 +1,107 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Logs and runtime traces
+*.log
+*.trace
+*.hprof
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.*.example
+local.properties
+android/local.properties
+
+# Keys / certificates / private app config
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.crt
+google-services.json
+secrets.properties
+
+# Android / Gradle build output
+.gradle/
+**/.gradle/
+.gradle-user-home/
+**/.gradle-user-home/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+mapping.txt
+
+# Kotlin / Java tooling caches
+.kotlin/
+**/.kotlin/
+
+# Python caches and virtual environments
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Keep source tests, ignore only generated test artifacts.
+!backend/tests/
+!backend/tests/**/*.py
+!backend/tests/**/*.json
+
+# Database, vector, and local data dumps
+postgres-data/
+pgdata/
+database/backups/
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sqlite
+*.sqlite3
+
+# Local downloaded/generated product assets
+backend/static/product-images/
+backend/static/tmp/
+backend/static/cache/
+backend/var/
+
+# Misc generated archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Local diagnostics retained outside the public documentation tree
+local-artifacts/

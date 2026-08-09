@@ -1,0 +1,80 @@
+{
+  "categories": [
+    "美妆护肤",
+    "服饰运动",
+    "数码电子",
+    "食品生活"
+  ],
+  "product_types": [
+    {
+      "id": "shirt",
+      "name": "衬衫",
+      "category": "服饰运动",
+      "subcategory": "衬衫",
+      "taxonomy_path": ["服饰运动", "衬衫"],
+      "aliases": ["衬衫", "衬衣", "商务衬衫"],
+      "blocked_aliases": ["T恤", "短袖", "连衣裙", "裤子", "外套"],
+      "must_match": true,
+      "default_constraint_strength": "hard"
+    },
+    {
+      "id": "cleanser",
+      "name": "洗面奶",
+      "category": "美妆护肤",
+      "subcategory": "洁面",
+      "taxonomy_path": ["美妆护肤", "洁面"],
+      "aliases": ["洗面奶", "洁面", "洁面乳"],
+      "blocked_aliases": ["面霜", "眼霜", "乳液", "防晒", "粉底液"],
+      "must_match": true,
+      "default_constraint_strength": "hard"
+    },
+    {
+      "id": "serum",
+      "name": "精华",
+      "category": "美妆护肤",
+      "subcategory": "精华",
+      "taxonomy_path": ["美妆护肤", "精华"],
+      "aliases": ["精华", "精华液", "护肤精华", "精华露", "安瓶", "原液", "美容液"],
+      "blocked_aliases": ["洗面奶", "洁面", "面霜", "防晒", "粉底液", "眼霜", "乳液"],
+      "must_match": true,
+      "default_constraint_strength": "hard"
+    },
+    {
+      "id": "phone",
+      "name": "手机",
+      "category": "数码电子",
+      "subcategory": "手机",
+      "taxonomy_path": ["数码电子", "手机"],
+      "aliases": ["手机", "智能手机"],
+      "blocked_aliases": ["耳机", "电脑", "平板", "相机"],
+      "must_match": true,
+      "default_constraint_strength": "hard"
+    },
+    {
+      "id": "face_cream",
+      "name": "面霜",
+      "category": "美妆护肤",
+      "subcategory": "面霜",
+      "taxonomy_path": ["美妆护肤", "面霜"],
+      "aliases": ["面霜", "保湿面霜", "乳霜"],
+      "blocked_aliases": ["洗面奶", "洁面", "防晒", "粉底液", "眼霜"],
+      "must_match": true,
+      "default_constraint_strength": "hard"
+    },
+    {
+      "id": "sunscreen",
+      "name": "防晒",
+      "category": "美妆护肤",
+      "subcategory": "防晒",
+      "taxonomy_path": ["美妆护肤", "防晒"],
+      "aliases": ["防晒", "防晒霜", "防晒乳", "防晒露"],
+      "blocked_aliases": ["面霜", "洗面奶", "洁面", "粉底液", "眼霜"],
+      "must_match": true,
+      "default_constraint_strength": "hard"
+    }
+  ],
+  "constraint_terms": {
+    "sensitive_need_terms": ["敏感肌", "温和", "不过敏", "低刺激"],
+    "skin_risk_terms": ["过敏", "刺痛", "泛红", "刺激", "酒精", "香精", "致痘", "闭口"]
+  }
+}

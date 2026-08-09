@@ -1,0 +1,1 @@
+"""Ecommerce Agent FastAPI application."""
