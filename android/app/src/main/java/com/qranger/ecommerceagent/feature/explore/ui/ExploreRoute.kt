@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.explore
+package com.qranger.ecommerceagent.feature.explore.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -50,13 +50,13 @@ import com.qranger.ecommerceagent.feature.explore.ExplorePrimaryCategories
 import com.qranger.ecommerceagent.feature.explore.ExploreProduct
 import com.qranger.ecommerceagent.feature.explore.ExploreUiState
 import com.qranger.ecommerceagent.feature.explore.ExploreViewModel
-import com.qranger.ecommerceagent.ui.nectar.NectarCenteredTopBar
-import com.qranger.ecommerceagent.ui.nectar.NectarEmptyState
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
-import com.qranger.ecommerceagent.ui.nectar.NectarProductGridSkeleton
-import com.qranger.ecommerceagent.ui.nectar.NectarProductTile
-import com.qranger.ecommerceagent.ui.nectar.NectarSearchField
-import com.qranger.ecommerceagent.ui.nectar.NectarSectionHeader
+import com.qranger.ecommerceagent.core.designsystem.component.NectarCenteredTopBar
+import com.qranger.ecommerceagent.core.designsystem.component.NectarEmptyState
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
+import com.qranger.ecommerceagent.core.designsystem.component.NectarProductGridSkeleton
+import com.qranger.ecommerceagent.core.designsystem.component.NectarProductTile
+import com.qranger.ecommerceagent.core.designsystem.component.NectarSearchField
+import com.qranger.ecommerceagent.core.designsystem.component.NectarSectionHeader
 
 @Composable
 fun ExploreRoute(

@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.account
+package com.qranger.ecommerceagent.feature.account.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,10 +38,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qranger.ecommerceagent.feature.account.AccountUiState
 import com.qranger.ecommerceagent.feature.account.AccountViewModel
 import com.qranger.ecommerceagent.domain.model.UserPreference
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
-import com.qranger.ecommerceagent.ui.nectar.NectarPrimaryButton
-import com.qranger.ecommerceagent.ui.nectar.NectarStatusPill
-import com.qranger.ecommerceagent.ui.nectar.NectarStatusTone
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPrimaryButton
+import com.qranger.ecommerceagent.core.designsystem.component.NectarStatusPill
+import com.qranger.ecommerceagent.core.designsystem.component.NectarStatusTone
 
 @Composable
 fun ProfileRoute(

@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.product
+package com.qranger.ecommerceagent.feature.product.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,8 +35,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import com.qranger.ecommerceagent.feature.product.ProductDetailUiModel
 import com.qranger.ecommerceagent.feature.product.ProductDetailViewModel
-import com.qranger.ecommerceagent.ui.nectar.NectarCenteredTopBar
-import com.qranger.ecommerceagent.ui.nectar.NectarSkeletonBlock
+import com.qranger.ecommerceagent.core.designsystem.component.NectarCenteredTopBar
+import com.qranger.ecommerceagent.core.designsystem.component.NectarSkeletonBlock
 
 @Composable
 fun ProductDetailRoute(

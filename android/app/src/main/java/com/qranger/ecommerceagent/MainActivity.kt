@@ -5,8 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsControllerCompat
-import com.qranger.ecommerceagent.ui.navigation.AppNavigation
-import com.qranger.ecommerceagent.ui.theme.EcommerceAgentTheme
+import com.qranger.ecommerceagent.app.navigation.AppNavigation
+import com.qranger.ecommerceagent.core.designsystem.theme.EcommerceAgentTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

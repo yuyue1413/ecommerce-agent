@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.theme
+package com.qranger.ecommerceagent.core.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

@@ -190,8 +190,8 @@ private class FakeChatRepository(
 
     override suspend fun uploadAttachments(attachments: List<ChatAttachment>): List<ChatAttachment> {
         if (failUpload) throw IOException("upload failed")
-        return attachments.map { attachment ->
-            attachment.copy(url = "https://backend.test/${attachment.id.removePrefix("image-")}.jpg")
+        return attachments.mapIndexed { index, attachment ->
+            attachment.copy(url = "https://backend.test/image${index + 1}.jpg")
         }
     }
 

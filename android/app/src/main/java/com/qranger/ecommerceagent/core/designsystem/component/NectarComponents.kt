@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.nectar
+package com.qranger.ecommerceagent.core.designsystem.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing

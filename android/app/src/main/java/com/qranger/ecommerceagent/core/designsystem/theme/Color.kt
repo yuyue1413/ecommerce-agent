@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.theme
+package com.qranger.ecommerceagent.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 

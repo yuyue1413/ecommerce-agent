@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.product
+package com.qranger.ecommerceagent.feature.product.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState

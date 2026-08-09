@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.navigation
+package com.qranger.ecommerceagent.app.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,19 +27,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.qranger.ecommerceagent.ui.account.AddressRoute
-import com.qranger.ecommerceagent.ui.account.MyDetailsRoute
-import com.qranger.ecommerceagent.ui.account.OrderDetailRoute
-import com.qranger.ecommerceagent.ui.account.OrdersRoute
-import com.qranger.ecommerceagent.ui.account.ProfileRoute
-import com.qranger.ecommerceagent.ui.auth.LoginRoute
-import com.qranger.ecommerceagent.ui.cart.CartRoute
-import com.qranger.ecommerceagent.ui.cart.CheckoutRoute
-import com.qranger.ecommerceagent.ui.cart.OrderSuccessRoute
-import com.qranger.ecommerceagent.ui.chat.GuideChatRoute
-import com.qranger.ecommerceagent.ui.explore.ExploreRoute
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
-import com.qranger.ecommerceagent.ui.product.ProductDetailRoute
+import com.qranger.ecommerceagent.feature.account.ui.AddressRoute
+import com.qranger.ecommerceagent.feature.account.ui.MyDetailsRoute
+import com.qranger.ecommerceagent.feature.account.ui.OrderDetailRoute
+import com.qranger.ecommerceagent.feature.account.ui.OrdersRoute
+import com.qranger.ecommerceagent.feature.account.ui.ProfileRoute
+import com.qranger.ecommerceagent.feature.auth.ui.LoginRoute
+import com.qranger.ecommerceagent.feature.cart.ui.CartRoute
+import com.qranger.ecommerceagent.feature.cart.ui.CheckoutRoute
+import com.qranger.ecommerceagent.feature.cart.ui.OrderSuccessRoute
+import com.qranger.ecommerceagent.feature.chat.ui.GuideChatRoute
+import com.qranger.ecommerceagent.feature.explore.ui.ExploreRoute
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
+import com.qranger.ecommerceagent.feature.product.ui.ProductDetailRoute
 import com.qranger.ecommerceagent.domain.model.OrderDetail
 
 @Composable

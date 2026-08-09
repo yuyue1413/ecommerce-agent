@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.cart
+package com.qranger.ecommerceagent.feature.cart.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -56,14 +56,14 @@ import com.qranger.ecommerceagent.domain.model.OrderDetail
 import com.qranger.ecommerceagent.domain.model.UserAddress
 import com.qranger.ecommerceagent.feature.cart.CheckoutViewModel
 import com.qranger.ecommerceagent.feature.cart.CartViewModel
-import com.qranger.ecommerceagent.ui.account.AccountCard
-import com.qranger.ecommerceagent.ui.account.AccountTopBar
-import com.qranger.ecommerceagent.ui.account.InfoRow
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
-import com.qranger.ecommerceagent.ui.nectar.NectarPrimaryButton
-import com.qranger.ecommerceagent.ui.nectar.NectarSkeletonBlock
-import com.qranger.ecommerceagent.ui.nectar.NectarStatusPill
-import com.qranger.ecommerceagent.ui.nectar.NectarStatusTone
+import com.qranger.ecommerceagent.feature.account.ui.AccountCard
+import com.qranger.ecommerceagent.feature.account.ui.AccountTopBar
+import com.qranger.ecommerceagent.feature.account.ui.InfoRow
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPrimaryButton
+import com.qranger.ecommerceagent.core.designsystem.component.NectarSkeletonBlock
+import com.qranger.ecommerceagent.core.designsystem.component.NectarStatusPill
+import com.qranger.ecommerceagent.core.designsystem.component.NectarStatusTone
 import java.util.Locale
 
 @Composable

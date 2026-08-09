@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.account
+package com.qranger.ecommerceagent.feature.account.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -24,8 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.qranger.ecommerceagent.ui.nectar.NectarCenteredTopBar
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
+import com.qranger.ecommerceagent.core.designsystem.component.NectarCenteredTopBar
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
 
 @Composable
 fun AccountTopBar(

@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.account
+package com.qranger.ecommerceagent.feature.account.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,12 +63,12 @@ import com.qranger.ecommerceagent.feature.account.AddressRegionPickerState
 import com.qranger.ecommerceagent.feature.account.AddressRegionPickerStep
 import com.qranger.ecommerceagent.feature.account.AddressViewModel
 import com.qranger.ecommerceagent.feature.account.OrdersViewModel
-import com.qranger.ecommerceagent.ui.nectar.NectarEmptyState
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
-import com.qranger.ecommerceagent.ui.nectar.NectarPrimaryButton
-import com.qranger.ecommerceagent.ui.nectar.NectarSkeletonBlock
-import com.qranger.ecommerceagent.ui.nectar.NectarStatusPill
-import com.qranger.ecommerceagent.ui.nectar.NectarStatusTone
+import com.qranger.ecommerceagent.core.designsystem.component.NectarEmptyState
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPrimaryButton
+import com.qranger.ecommerceagent.core.designsystem.component.NectarSkeletonBlock
+import com.qranger.ecommerceagent.core.designsystem.component.NectarStatusPill
+import com.qranger.ecommerceagent.core.designsystem.component.NectarStatusTone
 import java.util.Locale
 
 @Composable

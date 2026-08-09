@@ -1,4 +1,4 @@
-package com.qranger.ecommerceagent.ui.auth
+package com.qranger.ecommerceagent.feature.auth.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -27,10 +27,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qranger.ecommerceagent.feature.auth.AuthAction
 import com.qranger.ecommerceagent.feature.auth.AuthMode
 import com.qranger.ecommerceagent.feature.auth.LoginViewModel
-import com.qranger.ecommerceagent.ui.account.AccountCard
-import com.qranger.ecommerceagent.ui.account.AccountTopBar
-import com.qranger.ecommerceagent.ui.nectar.NectarPalette
-import com.qranger.ecommerceagent.ui.nectar.NectarPrimaryButton
+import com.qranger.ecommerceagent.feature.account.ui.AccountCard
+import com.qranger.ecommerceagent.feature.account.ui.AccountTopBar
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPalette
+import com.qranger.ecommerceagent.core.designsystem.component.NectarPrimaryButton
 
 @Composable
 fun LoginRoute(
