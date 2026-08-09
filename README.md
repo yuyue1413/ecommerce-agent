@@ -1,407 +1,268 @@
-# Ecommerce Agent
+# 会寻 · Ecommerce Agent
 
-RAG-based ecommerce shopping Agent with an Android native client, FastAPI backend, PostgreSQL/pgvector product knowledge base, LangGraph orchestration, SSE streaming chat, product cards, compare tables, cart tools, user memory, and debug trace timeline.
+[![CI](https://github.com/yuyue1413/ecommerce-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyue1413/ecommerce-agent/actions/workflows/ci.yml)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
+[![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-3DDC84?logo=android&logoColor=white)](android/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-PostgreSQL%20%2B%20pgvector-009688?logo=fastapi&logoColor=white)](backend/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-本项目是一个电商智能导购 Agent。它可以理解用户的自然语言购物需求，检索真实商品数据，展示 Android 原生商品卡，支持对比、加购、长期偏好记忆、多模态图片检索和可解释 Trace 调试。
+一个以真实商品数据为依据的 RAG 电商智能导购项目。Android 原生客户端负责对话、商品卡、澄清、对比、购物车与 Trace 展示；FastAPI 后端使用 LangGraph 编排意图规划、上下文、检索、工具调用和响应生成；云 PostgreSQL + pgvector 是唯一业务数据源。
 
-## Table Of Contents
+> **English summary:** A full-stack RAG shopping agent with a native Android Compose client, FastAPI, LangGraph, PostgreSQL/pgvector, SSE v2 streaming, multimodal retrieval, cart tools, user memory, and explainable traces. Product facts are always grounded in database, retrieval evidence, or business APIs.
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Environment Setup](#environment-setup)
-- [Database Setup](#database-setup)
-- [Run The Project](#run-the-project)
-- [Verification](#verification)
-- [API And Debugging](#api-and-debugging)
-- [Documentation](#documentation)
-- [Safety Rules](#safety-rules)
+## 功能矩阵
 
-## Features
+| 能力 | Android | 后端 | 数据依据 |
+| --- | --- | --- | --- |
+| 流式导购对话 | Compose 原生消息与 Markdown | `/api/chat/stream` SSE v2 | 会话、RAG 证据 |
+| 商品推荐 | 原生商品卡与加购入口 | LangGraph + 多路召回/融合/校验 | PostgreSQL 商品、SKU、评价 |
+| 需求澄清 | 分组/分页选择 UI | 规则与模型联合规划 | 规范类目与用户输入 |
+| 商品对比 | 原生对比表 | 注册工具与结构化响应 | 已展示商品事实 |
+| 图片找同款/相似款 | 相机、图库附件 | 可选视觉理解 + 多模态检索 | 商品图片向量与商品库 |
+| 购物车、地址、订单 | 原生业务页面 | 鉴权、所有权检查、业务服务 | 云 PostgreSQL |
+| 长短期记忆 | 登录历史与本地游客历史 | LangGraph thread + 用户偏好/记忆 | 按 `user_id` 隔离 |
+| 可解释 Trace | Trace 时间线 | `agent_traces` 摘要步骤 | 不记录原始思维链 |
 
-- **Android Native UI**: Kotlin + Jetpack Compose. Chat bubbles, product cards, compare table, and cart UI are rendered natively, not through WebView.
-- **SSE v2 Streaming Chat**: `/api/chat/stream` emits `start/status/message/cards/clarification/compare_table/cart_update/trace_ref/done/error`.
-- **LangGraph Agent Flow**: `session_id` is used as LangGraph `thread_id`; planning, clarification, tools, rerank, compose, and exit are orchestrated through graph nodes.
-- **Hybrid Intent Planning**: `UnifiedPlanningNode` runs a rule-first Hybrid Intent Router before LLM planning. Clear shopping requests can go straight to validated search planning; ambiguous, contextual, image, compare, cart, or subjective requests use LLM-assisted or LLM-primary planning.
-- **RAG Product Search**: PostgreSQL + pgvector product chunks and product image vectors power retrieval. Normal text search uses the validated `UnifiedPlanning.search_plan` directly; backend code no longer adds family/category expansion terms or broad cross-category fallback.
-- **Verified Product Cards**: Product IDs, names, prices, images, ratings, SKU data, and attributes come from PostgreSQL, RAG evidence, or business APIs.
-- **Clarification UI**: Ambiguous shopping requests can return grouped native choices, such as budget and priority.
-- **Context References**: Follow-up requests like `第1个`, `第二款`, `这个`, and `刚才那款` resolve against visible product cards.
-- **Product Compare**: The Agent can compare selected items and emit a native `compare_table`.
-- **Cart Tools**: Logged-in users can add, view, update, or delete cart items through registered backend tools.
-- **User Memory**: Long-term preferences are stored by `user_id` in cloud tables and used as soft recommendation signals.
-- **Multimodal Search**: Image attachments can be used for same-product or similar-style search with optional visual understanding.
-- **Trace Timeline**: When enabled, chat requests emit `trace_ref` and write explainable Agent steps to `agent_traces`.
+## 技术栈
 
-## Tech Stack
+- Android：Kotlin、Jetpack Compose、Navigation、MVVM/MVI、单向数据流。
+- Backend：Python 3.11、FastAPI、Pydantic、asyncpg、httpx。
+- Agent：LangGraph、结构化规划、`BaseTool`、`ToolRegistry`。
+- Retrieval：PostgreSQL、pgvector、文本/视觉向量、多通道召回、融合与重排。
+- Streaming：SSE v2，统一 `{"type":"event_name","data":{}}` 信封。
+- Quality：pytest、Android JUnit、Lint、Ruff、GitHub Actions。
 
-| Layer | Technology |
-| --- | --- |
-| Android | Kotlin, Jetpack Compose, MVVM/MVI |
-| Backend | FastAPI, Pydantic, asyncpg, httpx |
-| Agent | LangGraph, registered tools, structured planning |
-| Database | Cloud PostgreSQL, pgvector |
-| Retrieval | Product knowledge chunks, image vectors, catalog fallback |
-| Streaming | SSE v2 envelope |
-| Auth And Commerce | JWT, cart, address, order modules |
+## 架构
 
-## Architecture
-
-Backend layers follow:
-
-```text
-api -> services -> agent -> repositories
+```mermaid
+flowchart LR
+    U["用户"] --> A["Android 原生客户端"]
+    A -->|"REST / SSE v2"| API["FastAPI API"]
+    API --> CS["Chat Service\n会话 / SSE / Trace"]
+    CS --> LG["LangGraph Runner"]
+    LG --> PL["Planning / Context"]
+    PL --> TR["ToolRegistry"]
+    TR --> SV["业务 Service"]
+    SV --> RP["Repository"]
+    RP --> PG[("云 PostgreSQL + pgvector")]
+    LG --> RAG["RAG 召回 / 融合 / 校验"]
+    RAG --> PG
+    LG --> RS["Response Compose"]
+    RS --> CS
+    CS -->|"message / cards / clarification / ..."| A
 ```
 
-Agent orchestration lives in:
+后端遵循 `api → services → agent → repositories` 的依赖方向。聊天服务只负责 SSE、会话与 Trace 入口；Agent 编排位于 `backend/app/agent/graph/`；注册工具位于 `backend/app/agent/tools/`，只能通过 service 层访问业务能力。Android 采用 feature-first 展示结构，同时保留 `data/domain/core/feature` 分层。
 
-```text
-backend/app/agent/graph/
-```
+更多设计说明见 [架构总览](docs/architecture/OVERVIEW.md) 与 [Agent/RAG 架构](docs/architecture/AGENT_AND_RAG.md)。
 
-Registered tools live in:
-
-```text
-backend/app/agent/tools/
-```
-
-All Agent tools inherit `BaseTool` and are called through `ToolRegistry`. Tools call service-layer functions only; they should not bypass services to write raw SQL.
-
-`SearchRequestBuilder` is the common recommendation bridge between planning and retrieval for both text and image-text shopping. It normalizes taxonomy, cleans terms, splits hard/soft/negative constraints, records a source map, validates `SearchProductsInput`, and then lets `GuardNode` validate the prebuilt request. RAG recall is multi-channel: dense vector, visual-text vector, product image vector, keyword/catalog, exact title/tag, attribute, low-weight expansion, same-category catalog fallback, fusion, and rerank.
-
-Default chat flow:
-
-```text
-UnifiedPlanning -> dispatch
-  static/out_of_scope -> Compose -> Exit
-  general_assistant -> Compose -> Exit
-  shopping_text -> SearchRequestBuilder -> Guard -> SearchTool -> Rerank -> Compose -> Exit
-  shopping_text with explicit memory preference -> MemoryLoad -> Context/SearchRequestBuilder -> ...
-  shopping_image -> ImageUnderstand -> VisualCategoryInfer -> ConstraintMerge -> SearchRequestBuilder -> Guard -> SearchTool -> Rerank -> Compose -> Exit
-  cart/compare/memory -> Guard -> Tool -> Compose/optional MemoryWrite -> Exit
-```
-
-The planning output is validated by Pydantic before graph dispatch. The Hybrid Intent Router records `route_decision`, `rule_score_breakdown`, conflict logs, and timing metadata. When validation, timeout, or LLM invocation fails, the system can fall back to a usable rule result or deterministic fallback; fallback rules do not default to shopping, and image understanding is enabled only when an image attachment exists.
-
-## Project Structure
+## 项目结构
 
 ```text
 .
-├── android/             Android native client
-├── backend/             FastAPI backend
+├── .github/workflows/          # 后端与 Android CI
+├── android/                    # Kotlin + Compose 原生客户端
+│   └── app/src/
+│       ├── main/java/.../
+│       │   ├── app/            # 导航与应用级入口
+│       │   ├── core/           # DI、网络、会话、设计系统
+│       │   ├── data/           # API DTO 与 repository 实现
+│       │   ├── domain/         # 领域模型与 repository 契约
+│       │   └── feature/        # account/auth/cart/chat/explore/product
+│       └── test/               # Android 单元测试
+├── backend/
 │   ├── app/
-│   │   ├── api/         Top-level router aggregation
-│   │   ├── agent/       LangGraph nodes, tools, services, trace logic
-│   │   ├── core/        Config, database pool, common errors
-│   │   └── modules/     Business modules
-│   ├── scripts/         Utility scripts
-│   ├── tests/           Backend tests
-│   ├── .env.example     Environment variable template
-│   └── requirements.txt Python dependencies
-├── database/            SQL migrations
-├── docs/                API, database, demo, development docs
-├── AGENTS.md            Development guardrails
-└── README.md
+│   │   ├── api/                # 路由聚合
+│   │   ├── core/               # 配置、数据库、应用生命周期
+│   │   ├── modules/            # 目录、搜索、聊天、用户、商业域
+│   │   └── agent/              # LangGraph、服务、工具与 Trace
+│   ├── tests/                  # unit / contract / architecture
+│   ├── scripts/                # 运维与诊断脚本
+│   └── requirements*.txt
+├── database/migrations/        # 云 PostgreSQL 增量迁移
+├── docs/
+│   ├── architecture/           # 架构说明
+│   ├── guides/                 # 开发、测试、部署、排障
+│   └── reference/              # API、数据库、配置参考
+├── scripts/                    # 仓库发布前检查
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── LICENSE
 ```
 
-Main backend modules:
+## 快速开始
 
-| Module | Responsibility |
-| --- | --- |
-| `catalog` | Products, SKUs, images, reviews, ratings |
-| `search` | RAG orchestration, recall, fusion scoring, response grouping, embeddings, product chunks, image vectors |
-| `chat` | Chat API, SSE events, session state, history |
-| `users` | Auth, JWT, profile |
-| `memory` | User preferences and Agent memories |
-| `commerce` | Cart, addresses, orders |
-| `ops` | Health and debug trace APIs |
-| `agent/services` | Unified planning, deterministic fallback rules, clarification, compose helpers, trace timeline |
+### 1. 前置条件
 
-RAG search is split by responsibility:
+- Python 3.11。
+- 可用的云 PostgreSQL，并已安装 pgvector 扩展。
+- Android Studio / Android SDK，JDK 21 用于 CI 与 Gradle，Android 模块目标 JVM 为 17。
+- 需要完整 Agent 能力时，准备 LLM 与 Embedding 服务凭据。
 
-- `rag_service.py`: search orchestration and degradation stages.
-- `rag_recall.py`: text, visual-text, and image recall branches.
-- `rag_fusion.py`: hybrid/fusion scoring and metadata matching.
-- `rag_response_builder.py`: grouped cards and rating summaries.
-- `rag_repository.py` / `rag_chunk_repository.py`: PostgreSQL search and chunk embedding writes.
+项目不会引入本地数据库作为云 PostgreSQL 的替代品。
 
-Normal shopping search is planning-driven. `search_products` arguments are built from `UnifiedPlanningDecision.search_plan` plus runtime defaults such as display limit. `category` is the major catalog category such as `美妆护肤`, `服饰运动`, `数码电子`, or `食品生活`; `subcategory` carries fine categories such as `衬衫`, `洁面`, `手机`, `面霜`, or `防晒`. Image-text requests use the same builder path: visual taxonomy is normalized against catalog config, while colors, bottle shapes, pump/cap/package hints, and other visual packaging attributes remain soft recall/ranking hints instead of hard SKU filters.
+### 2. 启动后端
 
-## Prerequisites
-
-- Windows PowerShell, macOS shell, or Linux shell
-- Python 3.11
-- Android Studio for the Android client
-- Cloud PostgreSQL with pgvector enabled
-- Embedding provider credentials
-- OpenAI-compatible LLM provider credentials
-
-The project currently uses cloud PostgreSQL as the source of truth. Do not add local database dependencies for runtime data.
-
-## Environment Setup
-
-### 1. Create Python Environment
-
-Recommended local setup:
-
-```powershell
+```bash
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+# Linux / macOS
+source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
+cp .env.example .env
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-If you already use a Conda environment named `py311`:
+请只在本地 `backend/.env` 填写真实配置；该文件已忽略，禁止提交。启动后可访问：
 
-```powershell
-conda activate py311
-cd backend
-pip install -r requirements.txt
+- 健康检查：`http://127.0.0.1:8000/api/health`
+- OpenAPI：`http://127.0.0.1:8000/openapi.json`
+- Swagger UI：`http://127.0.0.1:8000/docs`
+
+### 3. 执行数据库迁移
+
+迁移文件位于 `database/migrations/`，按编号从小到大在目标云数据库执行。当前仓库从 `006_user_memory.sql` 延续至 `014_product_chunk_retrieval_facets.sql`；迁移不会由应用启动过程自动写入。
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/006_user_memory.sql
+# 按顺序继续执行后续迁移
 ```
 
-### 2. Create `.env`
+执行前先备份并确认环境。数据库对象说明见 [数据库参考](docs/reference/DATABASE.md)。
 
-Copy the template:
+### 4. 运行 Android
 
-```powershell
-cd backend
-Copy-Item .env.example .env
-```
-
-Only edit `backend/.env` for local secrets. Do not commit real `.env`, API keys, tokens, certificates, database dumps, keystores, IDE caches, or build outputs.
-
-### 3. Configure Required Variables
-
-Minimum required configuration:
-
-```env
-# Application
-APP_ENV=cloud
-API_PREFIX=/api
-
-# Cloud PostgreSQL
-POSTGRES_HOST=<cloud-postgres-host>
-POSTGRES_PORT=5432
-POSTGRES_DB=ecommerce_agent
-POSTGRES_USER=ecommerce
-POSTGRES_PASSWORD=<cloud-postgres-password>
-
-# Auth
-JWT_SECRET_KEY=<replace-with-random-secret>
-
-# Embedding
-EMBEDDING_PROVIDER=ark
-EMBEDDING_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
-EMBEDDING_API_KEY=<embedding-api-key>
-EMBEDDING_MODEL=doubao-embedding-vision-251215
-EMBEDDING_DIMENSIONS=2048
-
-# LLM
-LLM_PROVIDER=custom
-LLM_BASE_URL=<llm-base-url>
-LLM_API_KEY=<llm-api-key>
-LLM_MODEL=<llm-model>
-LLM_TIMEOUT_SECONDS=60
-```
-
-Common optional values:
-
-```env
-# Trace
-ENABLE_DEBUG_TRACE_API=true
-
-# LangGraph
-LANGGRAPH_CHECKPOINT_ENABLED=true
-LANGGRAPH_CHECKPOINT_BACKEND=memory
-AGENT_UNIFIED_PLANNING_TIMEOUT_SECONDS=8
-
-# Retrieval
-RAG_PARALLEL_RECALL_ENABLED=true
-RAG_STAGE_TIMEOUT_SECONDS=1.2
-
-# Image understanding
-ENABLE_IMAGE_UNDERSTANDING=false
-VISION_LLM_BASE_URL=<vision-llm-base-url>
-VISION_LLM_API_KEY=<vision-llm-api-key>
-VISION_LLM_MODEL=<vision-llm-model>
-VISION_LLM_TIMEOUT_SECONDS=8
-
-# External context
-EXTERNAL_CONTEXT_PROVIDER=disabled
-TAVILY_API_KEY=
-TAVILY_BASE_URL=https://api.tavily.com
-```
-
-Use `LANGGRAPH_CHECKPOINT_BACKEND=postgres` only after the checkpoint migration has been applied to cloud PostgreSQL.
-
-## Database Setup
-
-Run database migrations manually on the cloud PostgreSQL database. The backend does not auto-migrate production schema on startup.
-
-Important migrations for current Agent features:
-
-```text
-database/migrations/006_user_memory.sql
-database/migrations/007_langgraph_checkpoint.sql
-database/migrations/008_reviews_addresses_orders.sql
-database/migrations/009_users_account_nickname.sql
-database/migrations/010_address_regions.sql
-database/migrations/011_product_faqs_reviews.sql
-database/migrations/012_multimodal_product_chunks.sql
-database/migrations/013_product_images_vector_index.sql
-database/migrations/014_product_chunk_retrieval_facets.sql
-```
-
-After applying `010_address_regions.sql`, seed Mainland China address regions once:
-
-```powershell
-cd backend
-python scripts/seed_address_regions.py --replace
-```
-
-`--replace` truncates `address_regions` and cascades to address data, so use it only during migration or intentional reseeding.
-
-## Run The Project
-
-### Run Backend
-
-```powershell
-cd backend
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-With Conda `py311`:
-
-```powershell
-cd backend
-D:\envir\anaconda3\envs\py311\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-Health checks:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/health
-Invoke-RestMethod "http://127.0.0.1:8000/api/products?page=1&page_size=5"
-```
-
-### Run Android
-
-Open `android/` in Android Studio.
-
-For emulator debugging, the app can call:
-
-```text
-http://127.0.0.1:8000/
-```
-
-If needed, forward the emulator port:
-
-```powershell
-adb reverse tcp:8000 tcp:8000
-```
-
-You can override the API base URL in `android/local.properties`:
+在 `android/local.properties` 配置本机 SDK 和后端地址：
 
 ```properties
+sdk.dir=C\:\\Android\\Sdk
 apiBaseUrl=http://127.0.0.1:8000/
+# 仅当附件需要独立公网前缀时填写
+attachmentPublicBaseUrl=
 ```
 
-Android Gradle verification can be skipped when Windows Gradle wrapper file locks cause `AccessDeniedException`.
+`local.properties` 只属于本机，不应提交。模拟器安装调试包时，`installDebug` 会尝试执行 `adb reverse`；普通编译不会依赖 ADB。
 
-## Verification
-
-Backend tests:
-
-```powershell
-cd backend
-python -m pytest tests -q
-```
-
-Targeted Agent tests:
-
-```powershell
-cd backend
-python -m pytest tests/test_intent_benchmark.py tests/test_agent_merged_planning.py -q
-python -m pytest tests/test_unified_planning.py tests/test_agent_graph_runner.py -q
-```
-
-LLM availability check:
-
-```powershell
-python scripts/check_llm_availability.py
-```
-
-Android compile check, when Gradle is not locked:
-
-```powershell
+```bash
 cd android
-.\gradlew.bat --no-daemon :app:compileDebugKotlin
+./gradlew assembleDebug
+./gradlew installDebug
 ```
 
-## API And Debugging
+## 配置
 
-### Chat Stream
+`backend/.env.example` 是完整模板，关键配置组如下：
 
-```http
-POST /api/chat/stream
-Accept: text/event-stream
-Content-Type: application/json
-```
+| 配置组 | 示例键 | 说明 |
+| --- | --- | --- |
+| 应用 | `APP_ENV`, `API_PREFIX` | 运行环境与 API 前缀 |
+| PostgreSQL | `POSTGRES_*` | 云数据库连接与连接池 |
+| Embedding | `EMBEDDING_*` | 向量服务、模型、维度与批量大小 |
+| LLM | `LLM_*` | 规划和响应模型 |
+| 视觉理解 | `ENABLE_IMAGE_UNDERSTANDING`, `VISION_LLM_*` | 默认关闭的图片语义补充 |
+| LangGraph | `LANGGRAPH_CHECKPOINT_*` | checkpoint 后端和开关 |
+| Agent 超时 | `AGENT_*_TIMEOUT_SECONDS` | 各阶段预算与降级阈值 |
+| 附件 | `CHAT_ATTACHMENT_*` | 本地运行时附件目录与大小上限 |
+| Trace | `ENABLE_DEBUG_TRACE_API` | 调试 Trace 查询开关 |
 
-SSE v2 rule:
+完整解释见 [配置参考](docs/reference/CONFIGURATION.md)。不要在公开 Issue、日志或截图中暴露 `.env`、令牌、数据库地址或用户数据。
 
-```json
-{"type":"event_name","data":{}}
-```
+## SSE v2 契约
 
-Allowed events:
+`POST /api/chat/stream` 返回 Server-Sent Events。每个事件的 `event:` 名称必须等于 JSON 中的 `type`：
 
 ```text
-start/status/message/cards/clarification/compare_table/cart_update/trace_ref/done/error
+event: message
+data: {"type":"message","data":{"content":"为你找到…","mode":"delta"}}
 ```
 
-Rules:
+允许的事件：
 
-- `event:` must equal `data.type`.
-- Streaming text uses `message` with `data.content` and `data.mode="delta"`.
-- Product cards use `cards`; do not reintroduce legacy `product_cards`.
-- Clarification can include both legacy `options` and grouped `groups`.
-
-### Debug Trace
-
-Enable:
-
-```env
-ENABLE_DEBUG_TRACE_API=true
+```text
+start / status / message / cards / clarification / compare_table /
+cart_update / trace_ref / done / error
 ```
 
-Query:
+- 流式文本使用 `message`，并设置 `data.mode="delta"`。
+- 商品卡只使用 `cards`，不再兼容旧的 `product_cards`。
+- 澄清事件可同时返回 `options` 与 `groups`，供 Android 原生选择 UI 使用。
+- `done` 是正常结束标志；失败使用结构化 `error`。
 
-```powershell
-curl.exe http://127.0.0.1:8000/api/debug/traces/<trace_id>
+请求、响应与鉴权细节见 [API 参考](docs/reference/API.md)。
+
+## 测试
+
+后端：
+
+```bash
+cd backend
+python -m compileall -q app tests scripts
+python -m pytest -q
+ruff check app tests scripts
+ruff format --check app tests scripts
 ```
 
-Trace shows Agent timeline steps such as unified planning, guard/tool execution, search constraints, hit counts, latency, and error summaries. It does not expose raw chain-of-thought.
+Android：
 
-## Documentation
+```bash
+cd android
+./gradlew compileDebugKotlin
+./gradlew testDebugUnitTest
+./gradlew lintDebug
+./gradlew assembleDebug
+```
 
-- [API](docs/API.md)
-- [Database](docs/DATABASE.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Demo](docs/DEMO.md)
-- [Agent Demo Guide](AGENT_DEMO_GUIDE.md)
-- [RAG Retrieval](docs/RAG_RETRIEVAL.md)
-- [v1.1 LangGraph Memory Handoff](docs/FEATURE_V1_1_LANGGRAPH_MEMORY.md)
+仓库发布检查：
 
-## Safety Rules
+```bash
+python scripts/verify_repository.py
+```
 
-- PostgreSQL cloud database is the source of truth.
-- Product facts must come from PostgreSQL, RAG evidence, or business APIs.
-- LLMs may classify intent, extract parameters, plan, and explain results.
-- LLMs may not invent product IDs, names, prices, images, stock, ratings, ingredients, or attributes.
-- Cart writes require authenticated user ownership checks.
-- Missing fields must be shown as `未提供` or `不确定`.
-- Important node/tool steps should write `agent_traces` with explainable summaries, not raw chain-of-thought.
-- API/SSE/DB/runtime changes should update this README and relevant files in `docs/`.
+测试分层、网络依赖和常见命令见 [测试指南](docs/guides/TESTING.md)。
+
+## 安全与数据边界
+
+- 商品 ID、名称、价格、图片、库存和属性只能来自 PostgreSQL、RAG 证据或业务 API。
+- 缺失事实展示为“未提供”或“不确定”，不得由模型猜测。
+- 工具输入必须通过 Pydantic 校验；购物车写入必须检查登录用户所有权。
+- 登录用户历史存储在云端；游客历史仅保存在 Android 本地 JSON。
+- Trace 只保存可解释摘要，不记录原始 chain-of-thought。
+- `backend/var/`、`local-artifacts/`、环境文件、构建产物和数据库转储均不得进入 Git。
+
+安全问题请按 [SECURITY.md](SECURITY.md) 的私下报告流程处理。
+
+## 常见问题
+
+| 现象 | 优先检查 |
+| --- | --- |
+| 后端启动时报数据库连接失败 | `POSTGRES_*`、网络白名单、SSL/端口、迁移状态 |
+| Android 无法连接本机 API | `apiBaseUrl`、后端监听地址、模拟器 `adb reverse tcp:8000 tcp:8000` |
+| Gradle 下载连接到错误代理 | 用户级 `gradle.properties` 中的 `systemProp.*proxy*`，不要把本机代理写入仓库 |
+| 对话只返回降级结果 | LLM/Embedding 可用性、阶段超时、Trace 摘要 |
+| 图片搜索没有生效 | 附件上传、`ENABLE_IMAGE_UNDERSTANDING`、图片向量覆盖率 |
+| 商品事实缺失 | 数据库商品/SKU/评价数据；前端应显示“未提供”而不是补猜 |
+
+更完整的诊断顺序见 [排障指南](docs/guides/TROUBLESHOOTING.md)。
+
+## 文档
+
+- [文档索引](docs/README.md)
+- [架构总览](docs/architecture/OVERVIEW.md)
+- [Agent 与 RAG](docs/architecture/AGENT_AND_RAG.md)
+- [开发指南](docs/guides/DEVELOPMENT.md)
+- [测试指南](docs/guides/TESTING.md)
+- [部署指南](docs/guides/DEPLOYMENT.md)
+- [排障指南](docs/guides/TROUBLESHOOTING.md)
+- [API 参考](docs/reference/API.md)
+- [数据库参考](docs/reference/DATABASE.md)
+- [配置参考](docs/reference/CONFIGURATION.md)
+
+## 贡献
+
+提交变更前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。核心要求是保持 REST/SSE/数据库兼容，遵守后端依赖方向与 Android 原生 UI 约束，并让相关测试、文档和发布检查通过。
+
+## 许可
+
+本项目使用 [MIT License](LICENSE)，版权归 `2026 yuyue1413`。
