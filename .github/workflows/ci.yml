@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile Python sources
+        run: python -m compileall -q app tests scripts
+      - name: Ruff lint
+        run: ruff check app tests scripts
+      - name: Ruff format check
+        run: ruff format --check app tests scripts
+      - name: Backend tests
+        run: python -m pytest -q
+      - name: Repository release checks
+        working-directory: .
+        run: python scripts/verify_repository.py
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - name: Enable Gradle Wrapper
+        run: chmod +x android/gradlew
+      - name: Compile, test, lint and assemble
+        working-directory: android
+        run: ./gradlew --no-daemon compileDebugKotlin testDebugUnitTest lintDebug assembleDebug
